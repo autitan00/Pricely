@@ -1,0 +1,203 @@
+"use client";
+
+import { ExternalLink, ShieldCheck, Star, BadgeCheck, Info } from "lucide-react";
+
+import { StoreLogo } from "@/components/store-logo";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { stores, type Offer } from "@/lib/data";
+import { cn } from "@/lib/utils";
+
+function scoreTone(score: number) {
+  if (score >= 90) return { label: "Excellent", color: "#059669", soft: "bg-emerald-50 text-emerald-700" };
+  if (score >= 80) return { label: "Very good", color: "#2563eb", soft: "bg-blue-50 text-blue-700" };
+  if (score >= 70) return { label: "Good", color: "#d97706", soft: "bg-amber-50 text-amber-700" };
+  return { label: "Fair", color: "#dc2626", soft: "bg-red-50 text-red-700" };
+}
+
+const breakdownLabels: {
+  key: keyof Offer["seller"]["breakdown"];
+  label: string;
+  hint: string;
+}[] = [
+  { key: "reputation", label: "Business reputation", hint: "Trading history and dispute record" },
+  { key: "authenticity", label: "Product authenticity", hint: "Authorised stock and serial checks" },
+  { key: "delivery", label: "Delivery reliability", hint: "On-time fulfilment and packaging" },
+  { key: "returns", label: "Returns & support", hint: "Refund speed and support quality" },
+];
+
+export function TrustSheet({
+  offer,
+  open,
+  onOpenChange,
+}: {
+  offer: Offer | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  if (!offer) return null;
+
+  const store = stores[offer.store];
+  const tone = scoreTone(offer.seller.score);
+  const { seller } = offer;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md">
+        <SheetHeader className="border-b border-line px-6 pb-5 pt-6 text-left">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric">
+            <ShieldCheck className="size-4" />
+            ShopTrust verification
+          </div>
+          <SheetTitle className="mt-1 text-xl tracking-tight text-navy">
+            Verify seller &amp; Trustpilot
+          </SheetTitle>
+          <SheetDescription className="text-sm leading-relaxed text-slate-500">
+            Business reputation is separate from product authenticity. Here is what sits
+            behind this seller&apos;s score.
+          </SheetDescription>
+        </SheetHeader>
+
+        <div className="space-y-6 px-6 py-6">
+          <div className="rounded-xl border border-line bg-white p-4">
+            <div className="flex items-center gap-3">
+              <StoreLogo storeKey={offer.store} className="size-12" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate text-sm font-semibold text-navy">{store.name}</p>
+                  {seller.verified ? (
+                    <BadgeCheck className="size-4 shrink-0 text-electric" />
+                  ) : null}
+                </div>
+                <p className="truncate text-xs text-slate-500">
+                  Seller: {seller.name} · since {seller.since}
+                </p>
+                <p className="truncate text-[11px] text-slate-400">{seller.fulfilment}</p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center gap-4 rounded-lg bg-mist/80 p-3">
+              <div
+                className="relative grid size-[70px] shrink-0 place-items-center rounded-full"
+                style={{
+                  background: `conic-gradient(${tone.color} ${seller.score}%, #e2e8f0 0)`,
+                }}
+              >
+                <div className="grid size-[56px] place-items-center rounded-full bg-white">
+                  <span className="text-lg font-semibold leading-none text-navy">
+                    {seller.score}
+                  </span>
+                  <span className="text-[9px] uppercase tracking-wide text-slate-400">
+                    / 100
+                  </span>
+                </div>
+              </div>
+              <div>
+                <span
+                  className={cn(
+                    "inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                    tone.soft,
+                  )}
+                >
+                  {tone.label}
+                </span>
+                <p className="mt-1.5 flex items-center gap-1 text-sm font-semibold text-navy">
+                  <Star className="size-4 fill-amber-400 text-amber-400" />
+                  {seller.trustpilot.toFixed(1)} / 5
+                  <span className="font-normal text-slate-500">Trustpilot</span>
+                </p>
+                <p className="text-xs text-slate-500">
+                  {seller.reviews.toLocaleString("en-US")} reviews · sample data
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-navy">Score breakdown</h3>
+            <div className="mt-3 space-y-3">
+              {breakdownLabels.map((item) => {
+                const value = seller.breakdown[item.key];
+                return (
+                  <div key={item.key}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-xs font-medium text-navy-muted">{item.label}</span>
+                      <span className="text-xs font-semibold tabular-nums text-navy">
+                        {value}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line">
+                      <div
+                        className="h-full rounded-full bg-electric"
+                        style={{ width: `${value}%` }}
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-400">{item.hint}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border border-line bg-white p-3.5">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-navy">
+                <BadgeCheck className="size-3.5 text-electric" />
+                Business reputation
+              </p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                Whether the retailer is a legitimate, established business: trading history,
+                company records, dispute rate and customer service record.
+              </p>
+            </div>
+            <div className="rounded-lg border border-line bg-white p-3.5">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-navy">
+                <ShieldCheck className="size-3.5 text-electric" />
+                Product authenticity
+              </p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                Whether the item is genuine, region-correct stock: authorised supply,
+                serial-number checks and reported counterfeit listings.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft p-3 text-[11px] leading-relaxed text-navy-muted">
+            <Info className="mt-0.5 size-3.5 shrink-0 text-electric" />
+            <span>
+              <span className="font-semibold text-navy">Prototype note:</span> this score is
+              illustrative sample data. No Trustpilot or retailer API is queried, and no live
+              verification is performed.
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-auto space-y-2 border-t border-line bg-mist/50 px-6 py-4">
+          <Button asChild className="w-full gap-2 bg-electric text-white hover:bg-electric-dark">
+            <a href="https://www.trustpilot.com/" target="_blank" rel="noopener noreferrer">
+              Open Trustpilot <ExternalLink className="size-4" />
+            </a>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="w-full gap-2 border-line bg-white text-navy hover:bg-mist"
+          >
+            <a href={store.website} target="_blank" rel="noopener noreferrer">
+              Verify on {store.name} <ExternalLink className="size-4" />
+            </a>
+          </Button>
+          <p className="pt-1 text-center text-[10px] text-slate-400">
+            External links open in a new tab · sample destinations
+          </p>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
