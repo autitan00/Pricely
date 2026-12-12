@@ -1,8 +1,20 @@
 "use client";
 
-import { ExternalLink, ShieldCheck, Star, BadgeCheck, Info } from "lucide-react";
+import {
+  BadgeCheck,
+  Building2,
+  CalendarClock,
+  ExternalLink,
+  Flag,
+  Globe2,
+  Info,
+  MapPin,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 
 import { StoreLogo } from "@/components/store-logo";
+import { StoreTypeBadge, WarrantyBadge } from "@/components/offer-badges";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,18 +23,23 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { stores, type Offer } from "@/lib/data";
+import type { OfferWithStore } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 function scoreTone(score: number) {
-  if (score >= 90) return { label: "Excellent", color: "#059669", soft: "bg-emerald-50 text-emerald-700" };
-  if (score >= 80) return { label: "Very good", color: "#2563eb", soft: "bg-blue-50 text-blue-700" };
-  if (score >= 70) return { label: "Good", color: "#d97706", soft: "bg-amber-50 text-amber-700" };
+  if (score >= 90)
+    return { label: "Excellent", color: "#059669", soft: "bg-emerald-50 text-emerald-700" };
+  if (score >= 80)
+    return { label: "Very good", color: "#2563eb", soft: "bg-blue-50 text-blue-700" };
+  if (score >= 70)
+    return { label: "Good", color: "#d97706", soft: "bg-amber-50 text-amber-700" };
   return { label: "Fair", color: "#dc2626", soft: "bg-red-50 text-red-700" };
 }
 
+type BreakdownKey = "reputation" | "authenticity" | "delivery" | "returns";
+
 const breakdownLabels: {
-  key: keyof Offer["seller"]["breakdown"];
+  key: BreakdownKey;
   label: string;
   hint: string;
 }[] = [
@@ -37,15 +54,41 @@ export function TrustSheet({
   open,
   onOpenChange,
 }: {
-  offer: Offer | null;
+  offer: OfferWithStore | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   if (!offer) return null;
 
-  const store = stores[offer.store];
-  const tone = scoreTone(offer.seller.score);
-  const { seller } = offer;
+  const { store, shopTrust: seller } = offer;
+  const tone = scoreTone(seller.score);
+
+  const facts = [
+    {
+      Icon: MapPin,
+      label: "UAE physical address",
+      value: seller.hasUaePhysicalAddress ? "Verified" : "Not on record",
+      ok: seller.hasUaePhysicalAddress,
+    },
+    {
+      Icon: CalendarClock,
+      label: "Domain age",
+      value: `${seller.domainAgeYears} yr${seller.domainAgeYears === 1 ? "" : "s"}`,
+      ok: seller.domainAgeYears >= 5,
+    },
+    {
+      Icon: Flag,
+      label: "User reports",
+      value: `${seller.userReportCount} report${seller.userReportCount === 1 ? "" : "s"}`,
+      ok: seller.userReportCount < 20,
+    },
+    {
+      Icon: Building2,
+      label: "Seller since",
+      value: String(seller.sinceYear),
+      ok: true,
+    },
+  ];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -67,7 +110,7 @@ export function TrustSheet({
         <div className="space-y-6 px-6 py-6">
           <div className="rounded-xl border border-line bg-white p-4">
             <div className="flex items-center gap-3">
-              <StoreLogo storeKey={offer.store} className="size-12" />
+              <StoreLogo store={store} className="size-12" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <p className="truncate text-sm font-semibold text-navy">{store.name}</p>
@@ -76,10 +119,15 @@ export function TrustSheet({
                   ) : null}
                 </div>
                 <p className="truncate text-xs text-slate-500">
-                  Seller: {seller.name} · since {seller.since}
+                  Seller: {seller.sellerName} · since {seller.sinceYear}
                 </p>
                 <p className="truncate text-[11px] text-slate-400">{seller.fulfilment}</p>
               </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <StoreTypeBadge storeType={offer.storeType} />
+              <WarrantyBadge warranty={offer.warrantyType} />
             </div>
 
             <div className="mt-4 flex items-center gap-4 rounded-lg bg-mist/80 p-3">
@@ -109,14 +157,43 @@ export function TrustSheet({
                 </span>
                 <p className="mt-1.5 flex items-center gap-1 text-sm font-semibold text-navy">
                   <Star className="size-4 fill-amber-400 text-amber-400" />
-                  {seller.trustpilot.toFixed(1)} / 5
+                  {seller.trustpilotRating.toFixed(1)} / 5
                   <span className="font-normal text-slate-500">Trustpilot</span>
                 </p>
                 <p className="text-xs text-slate-500">
-                  {seller.reviews.toLocaleString("en-US")} reviews · sample data
+                  {seller.reviewCount.toLocaleString("en-US")} reviews · sample data
                 </p>
               </div>
             </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-navy">Verification facts</h3>
+            <dl className="mt-2.5 grid grid-cols-2 gap-2">
+              {facts.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="rounded-lg border border-line bg-white p-3"
+                >
+                  <dt className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                    <fact.Icon className="size-3.5" />
+                    {fact.label}
+                  </dt>
+                  <dd
+                    className={cn(
+                      "mt-1 text-sm font-semibold",
+                      fact.ok ? "text-navy" : "text-amber-600",
+                    )}
+                  >
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400">
+              <Globe2 className="size-3" />
+              {offer.vatIncluded ? "Prices include 5% UAE VAT." : "Price may exclude VAT."}
+            </p>
           </div>
 
           <div>
@@ -180,8 +257,8 @@ export function TrustSheet({
 
         <div className="mt-auto space-y-2 border-t border-line bg-mist/50 px-6 py-4">
           <Button asChild className="w-full gap-2 bg-electric text-white hover:bg-electric-dark">
-            <a href="https://www.trustpilot.com/" target="_blank" rel="noopener noreferrer">
-              Open Trustpilot <ExternalLink className="size-4" />
+            <a href={seller.trustpilotProfileUrl} target="_blank" rel="noopener noreferrer">
+              View Trustpilot profile <ExternalLink className="size-4" />
             </a>
           </Button>
           <Button

@@ -1,9 +1,9 @@
 "use client";
 
-import { ExternalLink, Info, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ExternalLink, Info, ShieldCheck } from "lucide-react";
 
 import { StoreLogo } from "@/components/store-logo";
-import { Badge } from "@/components/ui/badge";
+import { StoreTypeBadge, WarrantyBadge } from "@/components/offer-badges";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/dialog";
 import {
   formatAED,
+  formatVerifiedAt,
   shippingLabel,
-  stores,
   totalCost,
-  type Offer,
-  type Product,
-} from "@/lib/data";
+  type OfferWithStore,
+  type ProductWithOffers,
+} from "@/lib/mock-data";
 
 export function DealDialog({
   offer,
@@ -28,14 +28,14 @@ export function DealDialog({
   open,
   onOpenChange,
 }: {
-  offer: Offer | null;
-  product: Product;
+  offer: OfferWithStore | null;
+  product: ProductWithOffers;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   if (!offer) return null;
 
-  const store = stores[offer.store];
+  const store = offer.store;
   const total = totalCost(offer);
 
   return (
@@ -56,21 +56,27 @@ export function DealDialog({
 
         <div className="space-y-4 px-6 py-5">
           <div className="flex items-center gap-3">
-            <StoreLogo storeKey={offer.store} className="size-11" />
+            <StoreLogo store={store} className="size-11" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-navy">{store.name}</p>
-              <p className="truncate text-xs text-slate-500">Sold by {offer.seller.name}</p>
+              <p className="truncate text-xs text-slate-500">
+                Sold by {offer.shopTrust.sellerName}
+              </p>
             </div>
-            <Badge
-              variant="outline"
+            <span
               className={
                 offer.condition === "New"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-amber-200 bg-amber-50 text-amber-700"
+                  ? "rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"
+                  : "rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700"
               }
             >
               {offer.condition}
-            </Badge>
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            <StoreTypeBadge storeType={offer.storeType} />
+            <WarrantyBadge warranty={offer.warrantyType} />
           </div>
 
           <div className="rounded-lg border border-line bg-mist/60 p-4">
@@ -78,11 +84,15 @@ export function DealDialog({
             <dl className="mt-2 space-y-1 text-xs text-slate-600">
               <div className="flex justify-between">
                 <dt>Base price</dt>
-                <dd className="tabular-nums">{formatAED(offer.basePrice)}</dd>
+                <dd className="tabular-nums">{formatAED(offer.basePriceAed)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt>Shipping</dt>
-                <dd className="tabular-nums">{shippingLabel(offer.shipping)}</dd>
+                <dd className="tabular-nums">{shippingLabel(offer.shippingAed)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt>VAT</dt>
+                <dd>{offer.vatIncluded ? "Included" : "Not included"}</dd>
               </div>
               <div className="mt-2 flex items-baseline justify-between border-t border-line pt-2">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-navy-muted">
@@ -93,7 +103,20 @@ export function DealDialog({
                 </dd>
               </div>
             </dl>
+            <p className="mt-2 text-[10px] text-slate-400">
+              Last verified {formatVerifiedAt(offer.lastVerifiedAt)} GST · sample data
+            </p>
           </div>
+
+          {offer.inStock ? null : (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-[11px] leading-relaxed text-red-700">
+              <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+              <span>
+                <span className="font-semibold">Out of stock at last check.</span>{" "}
+                {offer.stockNote ?? "The retailer may restock this model later."}
+              </span>
+            </div>
+          )}
 
           <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft p-3 text-[11px] leading-relaxed text-navy-muted">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-electric" />
@@ -108,7 +131,7 @@ export function DealDialog({
             <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
             <span>
               This is a prototype. No live prices are fetched and no affiliate tracking is
-              active. Continuing opens the retailer&apos;s public homepage in a new tab.
+              active. Continuing opens a sample retailer URL in a new tab.
             </span>
           </div>
         </div>
@@ -121,11 +144,17 @@ export function DealDialog({
           >
             Stay on Pricely
           </Button>
-          <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
-            <a href={store.website} target="_blank" rel="noopener noreferrer">
-              Continue to {store.name} <ExternalLink className="size-3.5" />
-            </a>
-          </Button>
+          {offer.inStock ? (
+            <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
+              <a href={offer.affiliateUrl} target="_blank" rel="noopener noreferrer">
+                Continue to {store.name} <ExternalLink className="size-3.5" />
+              </a>
+            </Button>
+          ) : (
+            <Button disabled className="gap-2 bg-slate-300 text-white">
+              Currently out of stock
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

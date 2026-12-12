@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
+  AlertTriangle,
   ArrowUpRight,
   ChevronRight,
+  Flag,
+  Info,
+  PackageX,
   RefreshCw,
   RotateCcw,
   SearchX,
@@ -15,7 +19,13 @@ import {
 } from "lucide-react";
 
 import { DealDialog } from "@/components/comparison/deal-dialog";
+import { ReportIssueDialog } from "@/components/comparison/report-issue-dialog";
 import { TrustSheet } from "@/components/comparison/trust-sheet";
+import {
+  ConditionBadge,
+  StoreTypeBadge,
+  WarrantyBadge,
+} from "@/components/offer-badges";
 import { ProductVisual } from "@/components/product-visual";
 import { StoreLogo } from "@/components/store-logo";
 import { WishlistButton } from "@/components/wishlist-button";
@@ -24,73 +34,66 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   formatAED,
+  formatVerifiedAt,
   lowestOffer,
-  priceRange,
   shippingLabel,
-  stores,
   totalCost,
-  updatedLabel,
-  type Condition,
-  type Offer,
-  type Product,
-} from "@/lib/data";
+  verifiedAgoLabel,
+  type OfferWithStore,
+  type ProductWithOffers,
+} from "@/lib/mock-data";
+import type { ConditionFilter, SortKey, StoreScope } from "@/types/pricely";
 import { cn } from "@/lib/utils";
 
-type SortKey = "price" | "rating";
-type ConditionFilter = "all" | Condition;
-
-function ConditionBadge({ condition }: { condition: Condition }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "gap-1 rounded-full border px-2 py-0 text-[10px] font-semibold",
-        condition === "New"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : "border-amber-200 bg-amber-50 text-amber-700",
-      )}
-    >
-      <span
-        className={cn(
-          "size-1.5 rounded-full",
-          condition === "New" ? "bg-emerald-500" : "bg-amber-500",
-        )}
-      />
-      {condition}
-    </Badge>
-  );
-}
-
-export function ProductComparison({ product }: { product: Product }) {
+export function ProductComparison({ product }: { product: ProductWithOffers }) {
   const [sort, setSort] = useState<SortKey>("price");
+  const [scope, setScope] = useState<StoreScope>("all");
   const [freeOnly, setFreeOnly] = useState(false);
   const [condition, setCondition] = useState<ConditionFilter>("all");
-  const [trustOffer, setTrustOffer] = useState<Offer | null>(null);
-  const [dealOffer, setDealOffer] = useState<Offer | null>(null);
+  const [trustOffer, setTrustOffer] = useState<OfferWithStore | null>(null);
+  const [dealOffer, setDealOffer] = useState<OfferWithStore | null>(null);
+  const [reportOffer, setReportOffer] = useState<OfferWithStore | null>(null);
 
   const best = lowestOffer(product);
-  const range = priceRange(product);
-  const freeCount = product.offers.filter((offer) => offer.shipping === 0).length;
-  const filtersActive = freeOnly || condition !== "all";
+  const authorizedCount = product.offers.filter(
+    (offer) => offer.storeType !== "Independent Store",
+  ).length;
+  const freeCount = product.offers.filter((offer) => offer.shippingAed === 0).length;
+  const outOfStockCount = product.offers.filter((offer) => !offer.inStock).length;
+  const filtersActive =
+    freeOnly || condition !== "all" || scope !== "all";
 
   const visibleOffers = useMemo(() => {
     const filtered = product.offers.filter(
       (offer) =>
-        (!freeOnly || offer.shipping === 0) &&
+        (scope === "all" || offer.storeType !== "Independent Store") &&
+        (!freeOnly || offer.shippingAed === 0) &&
         (condition === "all" || offer.condition === condition),
     );
-    return [...filtered].sort((a, b) =>
-      sort === "price"
-        ? totalCost(a) - totalCost(b)
-        : b.seller.score - a.seller.score || totalCost(a) - totalCost(b),
-    );
-  }, [product.offers, freeOnly, condition, sort]);
+    return [...filtered].sort((a, b) => {
+      // Out-of-stock offers always sink to the bottom, regardless of price.
+      if (a.inStock !== b.inStock) return a.inStock ? -1 : 1;
+      if (sort === "price") return totalCost(a) - totalCost(b);
+      return (
+        b.shopTrust.score - a.shopTrust.score || totalCost(a) - totalCost(b)
+      );
+    });
+  }, [product.offers, scope, freeOnly, condition, sort]);
 
-  const visibleTotals = visibleOffers.map(totalCost);
-  const visibleMin = visibleTotals.length ? Math.min(...visibleTotals) : 0;
-  const visibleMax = visibleTotals.length ? Math.max(...visibleTotals) : 0;
+  const inStockVisible = visibleOffers.filter((offer) => offer.inStock);
+  const visibleTotals = inStockVisible.map(totalCost);
+  const bestVisible = inStockVisible.length
+    ? Math.min(...visibleTotals)
+    : 0;
+  const savingVisible = inStockVisible.length
+    ? Math.max(...visibleTotals) - bestVisible
+    : 0;
+  const bestVisibleId = inStockVisible.find(
+    (offer) => totalCost(offer) === bestVisible,
+  )?.id;
 
   const resetFilters = () => {
+    setScope("all");
     setFreeOnly(false);
     setCondition("all");
     setSort("price");
@@ -142,6 +145,31 @@ export function ProductComparison({ product }: { product: Product }) {
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{product.blurb}</p>
 
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 rounded-lg border border-line bg-mist/60 px-3 py-2 text-xs">
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                Exact model
+              </dt>
+              <dd className="font-mono text-[11px] font-semibold text-navy">
+                {product.exactModelNumber}
+              </dd>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                GTIN
+              </dt>
+              <dd className="font-mono text-[11px] font-medium text-slate-600">
+                {product.gtinBarcode}
+              </dd>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                Brand
+              </dt>
+              <dd className="text-[11px] font-medium text-slate-600">{product.brand}</dd>
+            </div>
+          </dl>
+
           <div className="mt-4 flex flex-wrap gap-1.5">
             {product.specs.map((spec) => (
               <span
@@ -158,7 +186,7 @@ export function ProductComparison({ product }: { product: Product }) {
               <Star className="size-4 fill-amber-400 text-amber-400" />
               {product.rating.toFixed(1)}
             </span>
-            <span>{product.reviews.toLocaleString("en-US")} verified buyer ratings</span>
+            <span>{product.reviewCount.toLocaleString("en-US")} verified buyer ratings</span>
             <span className="text-slate-300">·</span>
             <span>{product.offers.length} UAE stores compared</span>
           </div>
@@ -166,24 +194,22 @@ export function ProductComparison({ product }: { product: Product }) {
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-line bg-mist/60 p-4">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-                Lowest total landed cost
+                Lowest in-stock total
               </p>
               <p className="mt-0.5 text-3xl font-semibold tracking-tight text-navy tabular-nums">
-                {formatAED(range.min)}
+                {formatAED(totalCost(best))}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                At {stores[best.store].name} · sold by {best.seller.name} · {best.condition}
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                At {best.store.name} · sold by {best.shopTrust.sellerName}
+                <WarrantyBadge warranty={best.warrantyType} compact />
               </p>
             </div>
             <div className="text-left text-xs text-slate-500 sm:text-right">
               <p>
-                Price range{" "}
-                <span className="font-semibold text-navy">
-                  {formatAED(range.min)} – {formatAED(range.max)}
-                </span>
+                {outOfStockCount} of {product.offers.length} offers currently out of stock
               </p>
               <p className="mt-0.5">
-                {freeCount} of {product.offers.length} offers ship free
+                {freeCount} ship free · {authorizedCount} authorized &amp; major stores
               </p>
             </div>
           </div>
@@ -209,8 +235,8 @@ export function ProductComparison({ product }: { product: Product }) {
             </h2>
             <p className="mt-1 text-sm text-slate-500">
               {sort === "price"
-                ? "Sorted by lowest total landed cost — shipping included."
-                : "Sorted by highest ShopTrust seller rating."}
+                ? "Sorted by lowest total landed cost — out-of-stock offers always last."
+                : "Sorted by highest ShopTrust seller rating — out-of-stock offers always last."}
             </p>
           </div>
           <span className="rounded-full border border-line bg-mist px-2.5 py-1 text-[11px] font-medium text-slate-500">
@@ -231,8 +257,8 @@ export function ProductComparison({ product }: { product: Product }) {
               >
                 {(
                   [
-                    { key: "price", label: "Lowest total price", icon: Tag },
-                    { key: "rating", label: "Highest seller rating", icon: Star },
+                    { key: "price", label: "Lowest total price", short: "Price", icon: Tag },
+                    { key: "rating", label: "Highest seller rating", short: "Rating", icon: Star },
                   ] as const
                 ).map((option) => (
                   <button
@@ -249,9 +275,7 @@ export function ProductComparison({ product }: { product: Product }) {
                   >
                     <option.icon className="size-3.5" />
                     <span className="hidden sm:inline">{option.label}</span>
-                    <span className="sm:hidden">
-                      {option.key === "price" ? "Price" : "Rating"}
-                    </span>
+                    <span className="sm:hidden">{option.short}</span>
                   </button>
                 ))}
               </div>
@@ -312,17 +336,71 @@ export function ProductComparison({ product }: { product: Product }) {
             </span>
           </div>
 
-          <div className="grid gap-3 border-b border-line bg-mist/40 p-3.5 sm:grid-cols-3 sm:p-4">
+          <div className="border-b border-line bg-mist/40 px-3.5 py-3 sm:px-4">
+            <div
+              role="group"
+              aria-label="Store scope"
+              className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex w-full shrink-0 rounded-lg border border-line bg-white p-0.5 sm:w-auto">
+                {(
+                  [
+                    {
+                      key: "all",
+                      label: "All verified stores",
+                      hint: "Incl. independent shops",
+                    },
+                    {
+                      key: "authorized",
+                      label: "Authorized & major only",
+                      hint: "Excludes independents",
+                    },
+                  ] as const
+                ).map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setScope(option.key)}
+                    aria-pressed={scope === option.key}
+                    className={cn(
+                      "flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-md px-3 py-1.5 text-left transition-colors sm:flex-none",
+                      scope === option.key
+                        ? "bg-navy text-white"
+                        : "text-slate-600 hover:bg-mist hover:text-navy",
+                    )}
+                  >
+                    <span className="whitespace-nowrap text-xs font-semibold">
+                      {option.label}
+                    </span>
+                    <span
+                      className={cn(
+                        "whitespace-nowrap text-[10px]",
+                        scope === option.key ? "text-slate-300" : "text-slate-400",
+                      )}
+                    >
+                      {option.hint}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <Info className="size-3.5 shrink-0 text-slate-400" />
+                Independent shops can be cheaper — check the warranty badge before buying.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 border-b border-line bg-mist/40 p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
             <div className="flex items-center gap-2.5">
               <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-electric ring-1 ring-line">
                 <Tag className="size-4" />
               </span>
               <div>
                 <p className="text-[10px] uppercase tracking-wide text-slate-500">
-                  Best total
+                  Best in-stock total
                 </p>
                 <p className="text-sm font-semibold tabular-nums text-navy">
-                  {visibleOffers.length ? formatAED(visibleMin) : "—"}
+                  {inStockVisible.length ? formatAED(bestVisible) : "—"}
                 </p>
               </div>
             </div>
@@ -335,8 +413,21 @@ export function ProductComparison({ product }: { product: Product }) {
                   Free shipping
                 </p>
                 <p className="text-sm font-semibold text-navy">
-                  {visibleOffers.filter((offer) => offer.shipping === 0).length} of{" "}
+                  {visibleOffers.filter((offer) => offer.shippingAed === 0).length} of{" "}
                   {visibleOffers.length || product.offers.length} shown
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-slate-600 ring-1 ring-line">
+                <PackageX className="size-4" />
+              </span>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-slate-500">
+                  In stock now
+                </p>
+                <p className="text-sm font-semibold text-navy">
+                  {inStockVisible.length} of {visibleOffers.length || product.offers.length}
                 </p>
               </div>
             </div>
@@ -349,8 +440,8 @@ export function ProductComparison({ product }: { product: Product }) {
                   Potential saving
                 </p>
                 <p className="text-sm font-semibold tabular-nums text-navy">
-                  {visibleOffers.length
-                    ? `${formatAED(visibleMax - visibleMin)} vs highest offer`
+                  {inStockVisible.length
+                    ? `${formatAED(savingVisible)} vs highest`
                     : "—"}
                 </p>
               </div>
@@ -360,14 +451,17 @@ export function ProductComparison({ product }: { product: Product }) {
           {visibleOffers.length > 0 ? (
             <ul className="divide-y divide-line">
               {visibleOffers.map((offer) => {
-                const store = stores[offer.store];
                 const total = totalCost(offer);
-                const isBest = total === visibleMin;
+                const isBest = offer.inStock && offer.id === bestVisibleId;
 
                 return (
                   <li
                     key={offer.id}
-                    className={cn("relative p-4 sm:p-5", isBest && "bg-electric-soft/25")}
+                    className={cn(
+                      "relative p-4 sm:p-5",
+                      isBest && "bg-electric-soft/25",
+                      !offer.inStock && "bg-mist/50",
+                    )}
                   >
                     {isBest ? (
                       <span className="absolute right-4 top-0 -translate-y-1/2 rounded-full bg-electric px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white shadow-sm">
@@ -377,27 +471,59 @@ export function ProductComparison({ product }: { product: Product }) {
 
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,0.95fr)_auto] lg:items-center">
                       <div className="flex items-start gap-3">
-                        <StoreLogo storeKey={offer.store} />
+                        <StoreLogo
+                          store={offer.store}
+                          className={cn(!offer.inStock && "opacity-60 grayscale")}
+                        />
                         <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-semibold text-navy">{store.name}</p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p
+                              className={cn(
+                                "text-sm font-semibold",
+                                offer.inStock ? "text-navy" : "text-slate-500",
+                              )}
+                            >
+                              {offer.store.name}
+                            </p>
                             <ConditionBadge condition={offer.condition} />
+                            {offer.inStock ? null : (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0 text-[10px] font-semibold text-red-600">
+                                <PackageX className="size-3" />
+                                Out of stock
+                              </span>
+                            )}
                           </div>
                           <p className="mt-0.5 truncate text-xs text-slate-500">
-                            Sold by {offer.seller.name} · {offer.seller.fulfilment}
+                            Sold by {offer.shopTrust.sellerName} ·{" "}
+                            {offer.shopTrust.fulfilment}
                           </p>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <StoreTypeBadge storeType={offer.storeType} />
+                            <WarrantyBadge warranty={offer.warrantyType} />
+                            {offer.vatIncluded ? (
+                              <span className="text-[10px] font-medium text-slate-400">
+                                VAT included
+                              </span>
+                            ) : (
+                              <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0 text-[10px] font-semibold text-orange-700">
+                                + VAT
+                              </span>
+                            )}
+                          </div>
 
                           <button
                             type="button"
                             onClick={() => setTrustOffer(offer)}
-                            aria-label={`Verify ${store.name} seller trust`}
+                            aria-label={`Verify ${offer.store.name} seller trust`}
                             className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-blue-100 bg-electric-soft px-2.5 py-1 text-[11px] font-semibold text-electric transition-colors hover:border-electric/40 hover:bg-blue-100"
                           >
                             <ShieldCheck className="size-3.5" />
-                            ShopTrust {offer.seller.score}
+                            ShopTrust {offer.shopTrust.score}
                             <span className="hidden font-normal text-blue-700/80 sm:inline">
-                              · {offer.seller.trustpilot.toFixed(1)}★ (
-                              {offer.seller.reviews.toLocaleString("en-US")} reviews)
+                              · {offer.shopTrust.trustpilotRating.toFixed(1)}★ (
+                              {offer.shopTrust.reviewCount.toLocaleString("en-US")}{" "}
+                              reviews)
                             </span>
                             <span className="underline underline-offset-2">
                               Verify seller
@@ -405,19 +531,32 @@ export function ProductComparison({ product }: { product: Product }) {
                             <ChevronRight className="size-3" />
                           </button>
 
-                          <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-400">
+                          <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-slate-400">
                             <RefreshCw className="size-3" />
-                            Sample data · {updatedLabel(offer.updatedMinutes)}
+                            Sample data · Verified {formatVerifiedAt(offer.lastVerifiedAt)}{" "}
+                            GST ({verifiedAgoLabel(offer.lastVerifiedAt)})
                           </p>
                         </div>
                       </div>
 
-                      <div className="rounded-lg border border-line/70 bg-mist/70 p-3">
+                      <div
+                        className={cn(
+                          "rounded-lg border p-3",
+                          offer.inStock
+                            ? "border-line/70 bg-mist/70"
+                            : "border-line/60 bg-white/60",
+                        )}
+                      >
                         <dl className="space-y-1 text-xs text-slate-600">
                           <div className="flex items-center justify-between gap-3">
                             <dt>Base price (AED)</dt>
-                            <dd className="font-medium tabular-nums text-navy">
-                              {formatAED(offer.basePrice)}
+                            <dd
+                              className={cn(
+                                "font-medium tabular-nums",
+                                offer.inStock ? "text-navy" : "text-slate-500",
+                              )}
+                            >
+                              {formatAED(offer.basePriceAed)}
                             </dd>
                           </div>
                           <div className="flex items-center justify-between gap-3">
@@ -425,17 +564,26 @@ export function ProductComparison({ product }: { product: Product }) {
                             <dd
                               className={cn(
                                 "font-medium tabular-nums",
-                                offer.shipping === 0 ? "text-emerald-600" : "text-navy",
+                                offer.shippingAed === 0
+                                  ? "text-emerald-600"
+                                  : offer.inStock
+                                    ? "text-navy"
+                                    : "text-slate-500",
                               )}
                             >
-                              {shippingLabel(offer.shipping)}
+                              {shippingLabel(offer.shippingAed)}
                             </dd>
                           </div>
                           <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2">
                             <dt className="text-[11px] font-semibold uppercase tracking-wide text-navy-muted">
                               Total landed cost (AED)
                             </dt>
-                            <dd className="text-base font-semibold tabular-nums text-navy">
+                            <dd
+                              className={cn(
+                                "text-base font-semibold tabular-nums",
+                                offer.inStock ? "text-navy" : "text-slate-500 line-through",
+                              )}
+                            >
                               {formatAED(total)}
                             </dd>
                           </div>
@@ -443,20 +591,46 @@ export function ProductComparison({ product }: { product: Product }) {
                       </div>
 
                       <div className="flex flex-col gap-1.5 lg:w-40">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
-                          <span className="size-1.5 rounded-full bg-emerald-500" />
-                          {offer.stock}
-                        </span>
+                        {offer.inStock ? (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
+                            <span className="size-1.5 rounded-full bg-emerald-500" />
+                            In stock
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-start gap-1.5 text-[11px] font-medium text-red-600">
+                            <AlertTriangle className="mt-px size-3 shrink-0" />
+                            <span>{offer.stockNote ?? "Out of stock"}</span>
+                          </span>
+                        )}
+
                         <Button
                           type="button"
                           onClick={() => setDealOffer(offer)}
-                          className="h-9 w-full gap-1.5 rounded-lg bg-electric text-xs font-semibold text-white hover:bg-electric-dark"
+                          disabled={!offer.inStock}
+                          className={cn(
+                            "h-9 w-full gap-1.5 rounded-lg text-xs font-semibold",
+                            offer.inStock
+                              ? "bg-electric text-white hover:bg-electric-dark"
+                              : "bg-slate-200 text-slate-500",
+                          )}
                         >
-                          View Deal <ArrowUpRight className="size-3.5" />
+                          {offer.inStock ? (
+                            <>
+                              View Deal <ArrowUpRight className="size-3.5" />
+                            </>
+                          ) : (
+                            "Out of stock"
+                          )}
                         </Button>
-                        <p className="text-center text-[10px] text-slate-400">
-                          Opens redirect preview
-                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => setReportOffer(offer)}
+                          className="inline-flex items-center justify-center gap-1 text-[10px] font-medium text-slate-400 underline-offset-2 transition-colors hover:text-amber-600 hover:underline"
+                        >
+                          <Flag className="size-3" />
+                          Report wrong price or issue
+                        </button>
                       </div>
                     </div>
                   </li>
@@ -472,8 +646,8 @@ export function ProductComparison({ product }: { product: Product }) {
                 No offers match these filters
               </p>
               <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-                Try allowing paid shipping or selecting all conditions to see every sample
-                offer for this model.
+                Try allowing independent stores, paid shipping or all conditions to see
+                every sample offer for this model.
               </p>
               <Button
                 type="button"
@@ -491,9 +665,10 @@ export function ProductComparison({ product }: { product: Product }) {
         <div className="mt-4 flex items-start gap-2 rounded-xl border border-line bg-mist/50 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-electric" />
           <p>
-            <span className="font-semibold text-navy">How ranking works:</span> offers are
-            ordered by total landed cost (base price plus shipping). Seller scores are shown
-            for trust only and never change the price order. Sample data for demonstration.
+            <span className="font-semibold text-navy">How ranking works:</span> in-stock
+            offers are ordered by total landed cost (base price plus shipping); out-of-stock
+            offers always appear last regardless of price. Seller scores are shown for trust
+            only and never change the price order. Sample data for demonstration.
           </p>
         </div>
       </section>
@@ -511,6 +686,14 @@ export function ProductComparison({ product }: { product: Product }) {
         open={dealOffer !== null}
         onOpenChange={(open) => {
           if (!open) setDealOffer(null);
+        }}
+      />
+      <ReportIssueDialog
+        offer={reportOffer}
+        productName={product.name}
+        open={reportOffer !== null}
+        onOpenChange={(open) => {
+          if (!open) setReportOffer(null);
         }}
       />
     </div>

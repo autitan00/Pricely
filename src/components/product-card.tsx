@@ -5,9 +5,11 @@ import { ProductVisual } from "@/components/product-visual";
 import { WishlistButton } from "@/components/wishlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatAED, lowestOffer, lowestTotal, type Product } from "@/lib/data";
+import { WarrantyBadge } from "@/components/offer-badges";
+import { formatAED, lowestOffer, lowestTotal } from "@/lib/mock-data";
+import type { ProductWithOffers } from "@/types/pricely";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product }: { product: ProductWithOffers }) {
   const best = lowestOffer(product);
   const total = lowestTotal(product);
 
@@ -71,9 +73,12 @@ export function ProductCard({ product }: { product: Product }) {
               <p>incl. shipping</p>
             </div>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400">
-            Best at {best.seller.name} · {best.condition}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <WarrantyBadge warranty={best.warrantyType} compact />
+            <span className="text-[11px] text-slate-400">
+              Best at {best.shopTrust.sellerName}
+            </span>
+          </div>
 
           <Button
             asChild

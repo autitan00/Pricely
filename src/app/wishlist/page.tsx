@@ -7,14 +7,15 @@ import { toast } from "sonner";
 import { ProductCard } from "@/components/product-card";
 import { useWishlist } from "@/components/wishlist-provider";
 import { Button } from "@/components/ui/button";
-import { getProduct, type Product } from "@/lib/data";
+import { getProductView } from "@/lib/mock-data";
+import type { ProductWithOffers } from "@/types/pricely";
 
 export default function WishlistPage() {
   const { items, count, ready, clear } = useWishlist();
 
   const saved = items
-    .map((slug) => getProduct(slug))
-    .filter((product): product is Product => Boolean(product));
+    .map((slug) => getProductView(slug))
+    .filter((product): product is ProductWithOffers => Boolean(product));
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

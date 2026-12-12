@@ -11,7 +11,13 @@ import {
 import { ProductCard } from "@/components/product-card";
 import { ProductGlyph } from "@/components/product-visual";
 import { SearchBar } from "@/components/search-bar";
-import { categories, products, trendingProducts } from "@/lib/data";
+import {
+  categories,
+  mockOffers,
+  mockStores,
+  productViews,
+  trendingProducts,
+} from "@/lib/mock-data";
 
 const steps = [
   {
@@ -58,8 +64,9 @@ export default function Home() {
             <span className="text-blue-400">Shop with confidence.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            Compare total landed prices from the UAE&apos;s most trusted electronics
-            retailers — shipping included, seller reputation verified.
+            Compare total landed prices from UAE marketplaces, authorised retailers and
+            independent shops — shipping included, warranty and seller trust clearly
+            labelled.
           </p>
 
           <div className="mx-auto mt-8 w-full max-w-2xl">
@@ -89,7 +96,7 @@ export default function Home() {
       </section>
 
       <section className="border-b border-line bg-white">
-        <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6">
+        <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4 sm:px-6">
           {[
             {
               icon: Truck,
@@ -100,6 +107,11 @@ export default function Home() {
               icon: ShieldCheck,
               title: "ShopTrust seller scores",
               body: "Reputation and authenticity signals in one place.",
+            },
+            {
+              icon: ShieldCheck,
+              title: "Warranty clarity",
+              body: "UAE Official vs Seller Warranty on every offer.",
             },
             {
               icon: ListOrdered,
@@ -152,7 +164,7 @@ export default function Home() {
           <div className="mt-8 flex flex-col items-start justify-between gap-2 rounded-xl border border-line bg-white px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center">
             <span className="inline-flex items-center gap-1.5">
               <BadgeCheck className="size-3.5 text-electric" />
-              {products.length} products · 7 UAE retailers · 32 sample offers
+              {productViews.length} products · {mockStores.length} UAE retailers · {mockOffers.length} sample offers
             </span>
             <span>Sample data · Prices shown for demonstration only</span>
           </div>

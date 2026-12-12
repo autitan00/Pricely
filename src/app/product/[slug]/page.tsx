@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProductComparison } from "@/components/comparison/product-comparison";
-import { formatAED, getProduct, lowestTotal, products } from "@/lib/data";
+import { formatAED, getProductView, lowestTotal, productViews } from "@/lib/mock-data";
 
 export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
+  return productViews.map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({
@@ -14,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = getProductView(slug);
   if (!product) return { title: "Product not found — Pricely" };
   return {
     title: `${product.name} — Compare UAE prices | Pricely`,
@@ -28,7 +28,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = getProductView(slug);
 
   if (!product) notFound();
 

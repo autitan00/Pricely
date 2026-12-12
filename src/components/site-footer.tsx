@@ -3,7 +3,7 @@ import { Info, ShieldCheck } from "lucide-react";
 
 import { PricelyLogo } from "@/components/pricely-logo";
 import { Badge } from "@/components/ui/badge";
-import { categories } from "@/lib/data";
+import { categories } from "@/lib/mock-data";
 
 export function PrototypeBanner() {
   return (
@@ -115,7 +115,10 @@ export function SiteFooter() {
             <p className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3 text-xs leading-relaxed text-slate-300">
               Rankings are determined strictly by{" "}
               <span className="font-semibold text-white">total landed cost</span> and are
-              never influenced by retailer payments or partnerships.
+              never influenced by retailer payments or partnerships. Every offer labels its
+              warranty type and store category — marketplaces, authorised retailers and
+              independent shops — so cheap listings are easy to weigh against official
+              stock.
             </p>
           </div>
         </div>

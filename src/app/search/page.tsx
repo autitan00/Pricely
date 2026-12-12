@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/product-card";
 import { SearchBar } from "@/components/search-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { categories, searchProducts } from "@/lib/data";
+import { categories, searchProductViews } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default async function SearchPage({
   const { q = "", category = "" } = await searchParams;
   const query = q.trim();
 
-  const results = searchProducts(query).filter(
+  const results = searchProductViews(query).filter(
     (product) => !category || product.category === category,
   );
 

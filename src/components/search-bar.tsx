@@ -9,9 +9,9 @@ import { ProductGlyph } from "@/components/product-visual";
 import {
   formatAED,
   lowestTotal,
-  searchProducts,
+  searchProductViews,
   trendingProducts,
-} from "@/lib/data";
+} from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 type SearchBarProps = {
@@ -38,7 +38,7 @@ export function SearchBar({
 
   const results = useMemo(() => {
     if (!query.trim()) return trendingProducts.slice(0, 4);
-    return searchProducts(query).slice(0, 6);
+    return searchProductViews(query).slice(0, 6);
   }, [query]);
 
   useEffect(() => {

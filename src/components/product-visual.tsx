@@ -1,7 +1,7 @@
 import { Headphones, Laptop, Smartphone, Watch } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { ProductIcon } from "@/lib/data";
+import type { ProductIcon } from "@/types/pricely";
 
 const icons = {
   smartphone: Smartphone,

@@ -1,14 +1,13 @@
-import { stores, type StoreKey } from "@/lib/data";
+import type { Store } from "@/types/pricely";
 import { cn } from "@/lib/utils";
 
 export function StoreLogo({
-  storeKey,
+  store,
   className,
 }: {
-  storeKey: StoreKey;
+  store: Store;
   className?: string;
 }) {
-  const store = stores[storeKey];
   return (
     <span
       className={cn(
