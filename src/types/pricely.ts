@@ -1,4 +1,9 @@
-export type Category = "Smartphones" | "Laptops" | "Audio" | "Smartwatches";
+export type Category =
+  | "Smartphones"
+  | "Laptops"
+  | "Audio"
+  | "Smartwatches"
+  | "Other Tech";
 
 export type Condition = "New" | "Refurbished";
 
@@ -10,7 +15,8 @@ export type StoreType =
 export type WarrantyType =
   | "UAE Official Warranty"
   | "Seller Warranty"
-  | "International";
+  | "International"
+  | "Check Retailer";
 
 export type ProductIcon = "smartphone" | "laptop" | "headphones" | "watch";
 
@@ -25,7 +31,8 @@ export type StoreKey =
   | "ecity"
   | "alfalak"
   | "gulftech"
-  | "dubaitech";
+  | "dubaitech"
+  | (string & {});
 
 /**
  * `stores` table — one row per UAE retailer.
@@ -40,6 +47,8 @@ export interface Store {
   website: string;
   /** Denormalised for filtering; authoritative value lives on the offer. */
   storeType: StoreType;
+  /** Optional retailer logo for live retailers (Google Shopping thumbnail). */
+  logoUrl?: string;
 }
 
 /**
@@ -55,6 +64,13 @@ export interface ShopTrustRecord {
   reviewCount: number;
   trustpilotRating: number;
   trustpilotProfileUrl: string;
+  /**
+   * One-click Trustpilot search for the retailer. Live offers always carry a
+   * dynamic search URL built from the retailer name returned by the price feed.
+   */
+  trustpilotSearchUrl?: string;
+  /** True for retailers discovered live and not yet scored by Pricely. */
+  isLive?: boolean;
   hasUaePhysicalAddress: boolean;
   domainAgeYears: number;
   /** Number of user-submitted price / seller reports. */
@@ -89,6 +105,10 @@ export interface Product {
   reviewCount: number;
   trending: boolean;
   tag?: string;
+  /** Product image from the live price feed (when available). */
+  imageUrl?: string;
+  /** True when the product was created from live UAE shopping results. */
+  isLive?: boolean;
 }
 
 /**
@@ -110,6 +130,8 @@ export interface Offer {
   /** ISO 8601 timestamp of the last successful price verification. */
   lastVerifiedAt: string;
   affiliateUrl: string;
+  /** True when the offer came from a live UAE price fetch. */
+  isLive?: boolean;
 }
 
 /** Offer joined with its store + ShopTrust record, as returned by a query. */
@@ -128,3 +150,29 @@ export type SortKey = "price" | "rating";
 export type StoreScope = "all" | "authorized";
 
 export type ConditionFilter = "all" | Condition;
+
+export type PriceSource = "cache" | "live" | "fallback";
+
+/** Response shape of `GET /api/compare?q=...`. */
+export interface CompareResponse {
+  source: PriceSource;
+  isFallback: boolean;
+  query: string;
+  queryNormalized: string;
+  product: Product | null;
+  offers: OfferWithStore[];
+  /** ISO timestamp of the live fetch / cache write, null for sample fallback. */
+  fetchedAt: string | null;
+  /** Human-readable reason when the live engine fell back to sample data. */
+  message?: string;
+}
+
+/** Metadata passed to the comparison UI to describe price freshness. */
+export interface ComparisonMeta {
+  source: PriceSource;
+  isFallback: boolean;
+  fetchedAt?: string | null;
+  query?: string;
+  /** True while a live refresh is in flight on top of already-rendered data. */
+  refreshing?: boolean;
+}

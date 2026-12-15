@@ -35,11 +35,13 @@ export function ProductGlyph({
 export function ProductVisual({
   icon,
   label,
+  imageUrl,
   className,
   iconClassName,
 }: {
   icon: ProductIcon;
   label?: string;
+  imageUrl?: string;
   className?: string;
   iconClassName?: string;
 }) {
@@ -59,12 +61,23 @@ export function ProductVisual({
         aria-hidden="true"
         className="absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,rgba(15,23,42,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.06)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
       />
-      <Icon
-        className={cn("relative size-14 text-navy/80", iconClassName)}
-        strokeWidth={1.25}
-      />
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageUrl}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="relative z-10 h-full w-full object-contain p-3"
+        />
+      ) : (
+        <Icon
+          className={cn("relative size-14 text-navy/80", iconClassName)}
+          strokeWidth={1.25}
+        />
+      )}
       {label ? (
-        <span className="absolute bottom-2.5 right-3 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400 ring-1 ring-line/70">
+        <span className="absolute bottom-2.5 right-3 z-20 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400 ring-1 ring-line/70">
           {label}
         </span>
       ) : null}

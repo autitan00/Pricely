@@ -42,6 +42,10 @@ const warrantyStyles: Record<
     className: "border-slate-200 bg-slate-50 text-slate-600",
     Icon: Globe2,
   },
+  "Check Retailer": {
+    className: "border-sky-200 bg-sky-50 text-sky-700",
+    Icon: Globe2,
+  },
 };
 
 export function WarrantyBadge({
@@ -64,8 +68,12 @@ export function WarrantyBadge({
       {compact
         ? warranty === "UAE Official Warranty"
           ? "UAE Warranty"
-          : warranty
-        : warranty}
+          : warranty === "Check Retailer"
+            ? "Check warranty"
+            : warranty
+        : warranty === "Check Retailer"
+          ? "Warranty: Check Retailer"
+          : warranty}
     </Badge>
   );
 }

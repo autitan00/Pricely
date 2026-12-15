@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CornerDownLeft, Search, TrendingUp, X } from "lucide-react";
+import { ArrowRight, CornerDownLeft, Loader2, Search, TrendingUp, X } from "lucide-react";
 
 import { ProductGlyph } from "@/components/product-visual";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   formatAED,
   lowestTotal,
@@ -13,6 +14,7 @@ import {
   trendingProducts,
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import type { CompareResponse } from "@/types/pricely";
 
 type SearchBarProps = {
   size?: "default" | "lg";
@@ -33,6 +35,8 @@ export function SearchBar({
   const [query, setQuery] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -59,7 +63,18 @@ export function SearchBar({
     router.push(`/product/${slug}`);
   };
 
-  const submit = () => {
+  const goToSearch = (trimmed: string) => {
+    setOpen(false);
+    setActiveIndex(-1);
+    inputRef.current?.blur();
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+  };
+
+  /**
+   * Enter triggers a real live lookup through /api/compare (6-hour cached).
+   * The engine returns a live product slug, or a sample fallback product.
+   */
+  const submit = async () => {
     const trimmed = query.trim();
     if (activeIndex >= 0 && results[activeIndex]) {
       goToProduct(results[activeIndex].slug);
@@ -70,12 +85,27 @@ export function SearchBar({
       setOpen(true);
       return;
     }
-    if (results.length > 0) {
-      goToProduct(results[0].slug);
-      return;
+    if (submitting) return;
+
+    setSubmitting(true);
+    setSubmitStatus("Finding live UAE prices…");
+    try {
+      const response = await fetch(`/api/compare?q=${encodeURIComponent(trimmed)}`, {
+        cache: "no-store",
+      });
+      const data = (await response.json()) as Partial<CompareResponse>;
+      if (data.product?.slug && Array.isArray(data.offers) && data.offers.length > 0) {
+        setSubmitStatus(null);
+        goToProduct(data.product.slug);
+        return;
+      }
+      goToSearch(trimmed);
+    } catch {
+      goToSearch(trimmed);
+    } finally {
+      setSubmitting(false);
+      setSubmitStatus(null);
     }
-    setOpen(false);
-    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   };
 
   const isLarge = size === "lg";
@@ -151,17 +181,33 @@ export function SearchBar({
           ) : null}
           <button
             type="submit"
+            disabled={submitting}
             className={cn(
-              "shrink-0 rounded-lg bg-electric font-semibold text-white transition-colors hover:bg-electric-dark",
+              "shrink-0 rounded-lg bg-electric font-semibold text-white transition-colors hover:bg-electric-dark disabled:cursor-wait disabled:opacity-80",
               isLarge
                 ? "hidden h-10 items-center gap-1.5 px-5 text-sm sm:inline-flex"
                 : "hidden h-8 items-center px-3 text-xs sm:inline-flex",
             )}
           >
-            Compare
-            <ArrowRight className="size-3.5" />
+            {submitting ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" />
+                Searching
+              </>
+            ) : (
+              <>
+                Compare
+                <ArrowRight className="size-3.5" />
+              </>
+            )}
           </button>
         </div>
+        {submitStatus ? (
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-200 sm:text-slate-500">
+            <Loader2 className="size-3 animate-spin" />
+            {submitStatus}
+          </p>
+        ) : null}
       </form>
 
       {open ? (
@@ -173,7 +219,11 @@ export function SearchBar({
         >
           <div className="flex items-center justify-between px-4 pb-1 pt-3">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-              {query.trim() ? (
+              {submitting ? (
+                <>
+                  <Search className="size-3" /> Searching live UAE prices
+                </>
+              ) : query.trim() ? (
                 <>
                   <Search className="size-3" /> Matching products
                 </>
@@ -184,11 +234,27 @@ export function SearchBar({
               )}
             </p>
             <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-              Sample data
+              Sample suggestions
             </span>
           </div>
 
-          {results.length > 0 ? (
+          {submitting ? (
+            <div className="space-y-1 p-3">
+              {Array.from({ length: 2 }).map((_, index) => (
+                <div key={index} className="flex items-center gap-3 px-2.5 py-2">
+                  <Skeleton className="size-9 shrink-0 rounded-xl" />
+                  <div className="min-w-0 flex-1">
+                    <Skeleton className="h-3.5 w-2/3" />
+                    <Skeleton className="mt-2 h-3 w-1/2" />
+                  </div>
+                </div>
+              ))}
+              <p className="flex items-center gap-1.5 px-1 pb-1 pt-1.5 text-[11px] text-slate-500">
+                <Loader2 className="size-3 animate-spin text-electric" />
+                Checking our 6-hour cache and fetching live UAE offers…
+              </p>
+            </div>
+          ) : results.length > 0 ? (
             <ul className="max-h-[320px] overflow-y-auto p-2">
               {results.map((product, index) => (
                 <li key={product.slug}>
@@ -223,9 +289,10 @@ export function SearchBar({
             </ul>
           ) : (
             <div className="px-4 pb-4 pt-2">
-              <p className="text-sm font-medium text-navy">No exact match for “{query}”</p>
+              <p className="text-sm font-medium text-navy">No sample match for “{query}”</p>
               <p className="mt-1 text-xs text-slate-500">
-                Try a model name like “iPhone 16”, “Galaxy S25” or “MacBook Air”.
+                Press Enter to search live UAE prices — SerpApi Google Shopping results
+                are cached for 6 hours.
               </p>
               <Link
                 href={`/search?q=${encodeURIComponent(query)}`}
@@ -240,7 +307,7 @@ export function SearchBar({
           <div className="flex items-center justify-between gap-3 border-t border-line bg-mist/60 px-4 py-2">
             <span className="hidden items-center gap-1 text-[11px] text-slate-500 sm:flex">
               <CornerDownLeft className="size-3" />
-              Enter to compare the best match
+              Enter to fetch live UAE prices
             </span>
             <Link
               href={query.trim() ? `/search?q=${encodeURIComponent(query)}` : "/search"}

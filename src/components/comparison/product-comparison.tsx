@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { DealDialog } from "@/components/comparison/deal-dialog";
+import { LiveStatusBadge } from "@/components/comparison/live-status-badge";
 import { ReportIssueDialog } from "@/components/comparison/report-issue-dialog";
 import { TrustSheet } from "@/components/comparison/trust-sheet";
 import {
@@ -34,18 +35,34 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   formatAED,
-  formatVerifiedAt,
   lowestOffer,
+  offerVerificationLabel,
   shippingLabel,
   totalCost,
-  verifiedAgoLabel,
   type OfferWithStore,
   type ProductWithOffers,
 } from "@/lib/mock-data";
-import type { ConditionFilter, SortKey, StoreScope } from "@/types/pricely";
+import type {
+  ComparisonMeta,
+  ConditionFilter,
+  SortKey,
+  StoreScope,
+} from "@/types/pricely";
 import { cn } from "@/lib/utils";
 
-export function ProductComparison({ product }: { product: ProductWithOffers }) {
+const DEFAULT_META: ComparisonMeta = {
+  source: "fallback",
+  isFallback: true,
+  fetchedAt: null,
+};
+
+export function ProductComparison({
+  product,
+  meta = DEFAULT_META,
+}: {
+  product: ProductWithOffers;
+  meta?: ComparisonMeta;
+}) {
   const [sort, setSort] = useState<SortKey>("price");
   const [scope, setScope] = useState<StoreScope>("all");
   const [freeOnly, setFreeOnly] = useState(false);
@@ -62,6 +79,8 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
   const outOfStockCount = product.offers.filter((offer) => !offer.inStock).length;
   const filtersActive =
     freeOnly || condition !== "all" || scope !== "all";
+  const hasRatedSellers = product.offers.some((offer) => offer.shopTrust.verified);
+  const effectiveSort: SortKey = hasRatedSellers ? sort : "price";
 
   const visibleOffers = useMemo(() => {
     const filtered = product.offers.filter(
@@ -73,12 +92,12 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
     return [...filtered].sort((a, b) => {
       // Out-of-stock offers always sink to the bottom, regardless of price.
       if (a.inStock !== b.inStock) return a.inStock ? -1 : 1;
-      if (sort === "price") return totalCost(a) - totalCost(b);
+      if (effectiveSort === "price") return totalCost(a) - totalCost(b);
       return (
         b.shopTrust.score - a.shopTrust.score || totalCost(a) - totalCost(b)
       );
     });
-  }, [product.offers, scope, freeOnly, condition, sort]);
+  }, [product.offers, scope, freeOnly, condition, effectiveSort]);
 
   const inStockVisible = visibleOffers.filter((offer) => offer.inStock);
   const visibleTotals = inStockVisible.map(totalCost);
@@ -122,7 +141,8 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
       <div className="mt-4 grid gap-7 rounded-2xl border border-line bg-white p-5 sm:p-7 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-9">
         <ProductVisual
           icon={product.icon}
-          label="Sample product image"
+          imageUrl={product.imageUrl}
+          label={product.isLive ? undefined : "Sample product image"}
           className="aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[320px]"
           iconClassName="size-24"
         />
@@ -132,12 +152,7 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
             <Badge className="border-0 bg-electric-soft text-[11px] font-semibold text-electric">
               {product.category}
             </Badge>
-            <Badge
-              variant="outline"
-              className="border-line bg-white text-[10px] font-medium text-slate-500"
-            >
-              Sample data · UAE
-            </Badge>
+            <LiveStatusBadge meta={meta} />
           </div>
 
           <h1 className="mt-3 text-2xl font-semibold tracking-tight text-navy sm:text-[2rem] sm:leading-tight">
@@ -145,51 +160,76 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{product.blurb}</p>
 
-          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 rounded-lg border border-line bg-mist/60 px-3 py-2 text-xs">
-            <div className="flex items-baseline gap-1.5">
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
-                Exact model
-              </dt>
-              <dd className="font-mono text-[11px] font-semibold text-navy">
-                {product.exactModelNumber}
-              </dd>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
-                GTIN
-              </dt>
-              <dd className="font-mono text-[11px] font-medium text-slate-600">
-                {product.gtinBarcode}
-              </dd>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
-                Brand
-              </dt>
-              <dd className="text-[11px] font-medium text-slate-600">{product.brand}</dd>
-            </div>
-          </dl>
-
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {product.specs.map((spec) => (
-              <span
-                key={spec}
-                className="rounded-full border border-line bg-mist px-2.5 py-1 text-[11px] font-medium text-slate-600"
-              >
-                {spec}
+          {product.isLive ? (
+            <p className="mt-3 flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft px-3 py-2 text-[11px] leading-relaxed text-navy-muted">
+              <Info className="mt-0.5 size-3.5 shrink-0 text-electric" />
+              <span>
+                <span className="font-semibold text-navy">Live UAE shopping result.</span>{" "}
+                Confirm the exact model, storage, colour and region on the retailer&apos;s
+                page before buying.
               </span>
-            ))}
-          </div>
+            </p>
+          ) : (
+            <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 rounded-lg border border-line bg-mist/60 px-3 py-2 text-xs">
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                  Exact model
+                </dt>
+                <dd className="font-mono text-[11px] font-semibold text-navy">
+                  {product.exactModelNumber}
+                </dd>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                  GTIN
+                </dt>
+                <dd className="font-mono text-[11px] font-medium text-slate-600">
+                  {product.gtinBarcode}
+                </dd>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                  Brand
+                </dt>
+                <dd className="text-[11px] font-medium text-slate-600">{product.brand}</dd>
+              </div>
+            </dl>
+          )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1 font-semibold text-navy">
-              <Star className="size-4 fill-amber-400 text-amber-400" />
-              {product.rating.toFixed(1)}
-            </span>
-            <span>{product.reviewCount.toLocaleString("en-US")} verified buyer ratings</span>
-            <span className="text-slate-300">·</span>
-            <span>{product.offers.length} UAE stores compared</span>
-          </div>
+          {product.specs.length > 0 ? (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {product.specs.map((spec) => (
+                <span
+                  key={spec}
+                  className="rounded-full border border-line bg-mist px-2.5 py-1 text-[11px] font-medium text-slate-600"
+                >
+                  {spec}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          {product.isLive ? (
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                <span className="size-1.5 rounded-full bg-emerald-500" />
+                Live UAE feed
+              </span>
+              <span>Google Shopping · gl=ae · AED</span>
+              <span className="text-slate-300">·</span>
+              <span>{product.offers.length} retailer offers compared</span>
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1 font-semibold text-navy">
+                <Star className="size-4 fill-amber-400 text-amber-400" />
+                {product.rating.toFixed(1)}
+              </span>
+              <span>{product.reviewCount.toLocaleString("en-US")} verified buyer ratings</span>
+              <span className="text-slate-300">·</span>
+              <span>{product.offers.length} UAE stores compared</span>
+            </div>
+          )}
 
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-line bg-mist/60 p-4">
             <div>
@@ -234,14 +274,12 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
               Compare {product.offers.length} retailer offers
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              {sort === "price"
+              {effectiveSort === "price"
                 ? "Sorted by lowest total landed cost — out-of-stock offers always last."
                 : "Sorted by highest ShopTrust seller rating — out-of-stock offers always last."}
             </p>
           </div>
-          <span className="rounded-full border border-line bg-mist px-2.5 py-1 text-[11px] font-medium text-slate-500">
-            Sample data · AED · UAE
-          </span>
+          <LiveStatusBadge meta={meta} />
         </div>
 
         <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
@@ -258,7 +296,16 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
                 {(
                   [
                     { key: "price", label: "Lowest total price", short: "Price", icon: Tag },
-                    { key: "rating", label: "Highest seller rating", short: "Rating", icon: Star },
+                    ...(hasRatedSellers
+                      ? [
+                          {
+                            key: "rating",
+                            label: "Highest seller rating",
+                            short: "Rating",
+                            icon: Star,
+                          } as const,
+                        ]
+                      : []),
                   ] as const
                 ).map((option) => (
                   <button
@@ -519,22 +566,32 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
                             className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-blue-100 bg-electric-soft px-2.5 py-1 text-[11px] font-semibold text-electric transition-colors hover:border-electric/40 hover:bg-blue-100"
                           >
                             <ShieldCheck className="size-3.5" />
-                            ShopTrust {offer.shopTrust.score}
-                            <span className="hidden font-normal text-blue-700/80 sm:inline">
-                              · {offer.shopTrust.trustpilotRating.toFixed(1)}★ (
-                              {offer.shopTrust.reviewCount.toLocaleString("en-US")}{" "}
-                              reviews)
-                            </span>
-                            <span className="underline underline-offset-2">
-                              Verify seller
-                            </span>
+                            {offer.shopTrust.verified ? (
+                              <>
+                                ShopTrust {offer.shopTrust.score}
+                                <span className="hidden font-normal text-blue-700/80 sm:inline">
+                                  · {offer.shopTrust.trustpilotRating.toFixed(1)}★ (
+                                  {offer.shopTrust.reviewCount.toLocaleString("en-US")}{" "}
+                                  reviews)
+                                </span>
+                                <span className="underline underline-offset-2">
+                                  Verify seller
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                Not yet scored
+                                <span className="underline underline-offset-2">
+                                  Check seller on Trustpilot
+                                </span>
+                              </>
+                            )}
                             <ChevronRight className="size-3" />
                           </button>
 
                           <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-slate-400">
                             <RefreshCw className="size-3" />
-                            Sample data · Verified {formatVerifiedAt(offer.lastVerifiedAt)}{" "}
-                            GST ({verifiedAgoLabel(offer.lastVerifiedAt)})
+                            {offerVerificationLabel(offer)}
                           </p>
                         </div>
                       </div>
@@ -646,8 +703,9 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
                 No offers match these filters
               </p>
               <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-                Try allowing independent stores, paid shipping or all conditions to see
-                every sample offer for this model.
+                {meta.isFallback
+                  ? "Try allowing independent stores, paid shipping or all conditions to see every sample offer for this model."
+                  : "Try clearing the store scope, free-shipping or condition filters to see every live offer for this model."}
               </p>
               <Button
                 type="button"
@@ -668,7 +726,10 @@ export function ProductComparison({ product }: { product: ProductWithOffers }) {
             <span className="font-semibold text-navy">How ranking works:</span> in-stock
             offers are ordered by total landed cost (base price plus shipping); out-of-stock
             offers always appear last regardless of price. Seller scores are shown for trust
-            only and never change the price order. Sample data for demonstration.
+            only and never change the price order.{" "}
+            {meta.isFallback
+              ? "Sample data for demonstration."
+              : "Live prices come from Google Shopping (UAE) and are cached for up to 6 hours — confirm the final price on the retailer's page."}
           </p>
         </div>
       </section>

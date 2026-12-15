@@ -166,7 +166,7 @@ export default function Home() {
               <BadgeCheck className="size-3.5 text-electric" />
               {productViews.length} products · {mockStores.length} UAE retailers · {mockOffers.length} sample offers
             </span>
-            <span>Sample data · Prices shown for demonstration only</span>
+            <span>Sample trending data · Search above for live UAE prices</span>
           </div>
         </div>
       </section>

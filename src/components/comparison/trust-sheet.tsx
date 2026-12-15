@@ -62,6 +62,9 @@ export function TrustSheet({
 
   const { store, shopTrust: seller } = offer;
   const tone = scoreTone(seller.score);
+  const trustpilotUrl = seller.trustpilotSearchUrl || seller.trustpilotProfileUrl;
+  const trustpilotIsSearch = Boolean(seller.trustpilotSearchUrl);
+  const unrated = !seller.verified || Boolean(seller.isLive);
 
   const facts = [
     {
@@ -89,6 +92,131 @@ export function TrustSheet({
       ok: true,
     },
   ];
+
+  if (unrated) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md">
+          <SheetHeader className="border-b border-line px-6 pb-5 pt-6 text-left">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric">
+              <ShieldCheck className="size-4" />
+              ShopTrust verification
+            </div>
+            <SheetTitle className="mt-1 text-xl tracking-tight text-navy">
+              Verify this live retailer
+            </SheetTitle>
+            <SheetDescription className="text-sm leading-relaxed text-slate-500">
+              This store was found in live UAE Google Shopping results. Pricely has not yet
+              scored its business reputation — use Trustpilot to check it before you buy.
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="space-y-6 px-6 py-6">
+            <div className="rounded-xl border border-line bg-white p-4">
+              <div className="flex items-center gap-3">
+                <StoreLogo store={store} className="size-12" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-navy">{store.name}</p>
+                  <p className="truncate text-xs text-slate-500">
+                    Seller: {seller.sellerName}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-400">{seller.fulfilment}</p>
+                </div>
+                <span className="shrink-0 rounded-full border border-blue-100 bg-electric-soft px-2 py-0.5 text-[10px] font-semibold text-electric">
+                  Live listing
+                </span>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <StoreTypeBadge storeType={offer.storeType} />
+                <WarrantyBadge warranty={offer.warrantyType} />
+              </div>
+
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-800">
+                <Info className="mt-0.5 size-3.5 shrink-0" />
+                <span>
+                  <span className="font-semibold">Not yet scored by Pricely.</span> This
+                  retailer is discovered dynamically from live price results, so we do not
+                  have verified ShopTrust data (UAE address, domain age or user reports)
+                  for it yet.
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-navy">
+                How to verify this retailer
+              </h3>
+              <ol className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-600">
+                <li className="flex gap-2 rounded-lg border border-line bg-white p-3">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-electric-soft text-[10px] font-semibold text-electric">
+                    1
+                  </span>
+                  <span>
+                    Open the Trustpilot search for{" "}
+                    <span className="font-semibold text-navy">{store.name}</span> and check
+                    recent reviews and how the seller replies.
+                  </span>
+                </li>
+                <li className="flex gap-2 rounded-lg border border-line bg-white p-3">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-electric-soft text-[10px] font-semibold text-electric">
+                    2
+                  </span>
+                  <span>
+                    Confirm the retailer lists a UAE address, phone number and returns
+                    policy on its own website before paying.
+                  </span>
+                </li>
+                <li className="flex gap-2 rounded-lg border border-line bg-white p-3">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-electric-soft text-[10px] font-semibold text-electric">
+                    3
+                  </span>
+                  <span>
+                    Check the warranty wording on the retailer&apos;s page — Pricely labels
+                    live offers as <span className="font-semibold text-navy">Check Retailer</span>{" "}
+                    until it is verified.
+                  </span>
+                </li>
+              </ol>
+            </div>
+
+            <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft p-3 text-[11px] leading-relaxed text-navy-muted">
+              <Globe2 className="mt-0.5 size-3.5 shrink-0 text-electric" />
+              <span>
+                <span className="font-semibold text-navy">Trustpilot search link:</span>{" "}
+                <span className="break-all">{trustpilotUrl}</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-auto space-y-2 border-t border-line bg-mist/50 px-6 py-4">
+            <Button asChild className="w-full gap-2 bg-electric text-white hover:bg-electric-dark">
+              <a href={trustpilotUrl} target="_blank" rel="noopener noreferrer">
+                Verify {store.name} on Trustpilot <ExternalLink className="size-4" />
+              </a>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="w-full gap-2 border-line bg-white text-navy hover:bg-mist"
+            >
+              <a
+                href={offer.affiliateUrl || store.website}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Visit {store.name} <ExternalLink className="size-4" />
+              </a>
+            </Button>
+            <p className="pt-1 text-center text-[10px] text-slate-400">
+              Trustpilot opens a search for “{seller.sellerName}” · retailer link opens in a
+              new tab
+            </p>
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -257,8 +385,9 @@ export function TrustSheet({
 
         <div className="mt-auto space-y-2 border-t border-line bg-mist/50 px-6 py-4">
           <Button asChild className="w-full gap-2 bg-electric text-white hover:bg-electric-dark">
-            <a href={seller.trustpilotProfileUrl} target="_blank" rel="noopener noreferrer">
-              View Trustpilot profile <ExternalLink className="size-4" />
+            <a href={trustpilotUrl} target="_blank" rel="noopener noreferrer">
+              {trustpilotIsSearch ? "Verify on Trustpilot" : "View Trustpilot profile"}{" "}
+              <ExternalLink className="size-4" />
             </a>
           </Button>
           <Button

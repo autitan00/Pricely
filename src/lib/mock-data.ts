@@ -181,6 +181,7 @@ const trust = (
   reviewCount,
   trustpilotRating,
   trustpilotProfileUrl: `https://www.trustpilot.com/review/${storeMap[storeId].website.replace(/^https?:\/\//, "").replace(/\/$/, "")}`,
+  trustpilotSearchUrl: `https://www.trustpilot.com/search?query=${encodeURIComponent(sellerName)}`,
   hasUaePhysicalAddress,
   domainAgeYears,
   userReportCount,
@@ -586,3 +587,35 @@ export const verifiedAgoLabel = (iso: string) => {
 
 export const warrantyShortLabel = (warranty: Offer["warrantyType"]) =>
   warranty === "UAE Official Warranty" ? "UAE Warranty" : warranty;
+
+/** Relative label against the real clock — used for live/cached offers. */
+export const timeAgoFromNow = (iso?: string | null, now = Date.now()) => {
+  if (!iso) return "just now";
+  const diffMs = now - new Date(iso).getTime();
+  if (!Number.isFinite(diffMs) || diffMs < 60_000) return "just now";
+  const minutes = Math.floor(diffMs / 60_000);
+  if (minutes < 60) return `${minutes} min${minutes === 1 ? "" : "s"} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hr${hours === 1 ? "" : "s"} ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+};
+
+export const freshnessHeadline = (
+  source: "cache" | "live" | "fallback",
+  fetchedAt?: string | null,
+) => {
+  if (source === "live") {
+    return `Live UAE Prices · Updated ${timeAgoFromNow(fetchedAt)}`;
+  }
+  if (source === "cache") {
+    return `Verified Cache · Updated ${timeAgoFromNow(fetchedAt)}`;
+  }
+  return "Sample data · UAE";
+};
+
+/** Per-offer verification line, live-aware. */
+export const offerVerificationLabel = (offer: Pick<Offer, "lastVerifiedAt" | "isLive">) =>
+  offer.isLive
+    ? `Live price · Updated ${timeAgoFromNow(offer.lastVerifiedAt)}`
+    : `Sample data · Verified ${formatVerifiedAt(offer.lastVerifiedAt)} GST (${verifiedAgoLabel(offer.lastVerifiedAt)})`;

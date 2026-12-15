@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   formatAED,
-  formatVerifiedAt,
+  offerVerificationLabel,
   shippingLabel,
   totalCost,
   type OfferWithStore,
@@ -104,7 +104,7 @@ export function DealDialog({
               </div>
             </dl>
             <p className="mt-2 text-[10px] text-slate-400">
-              Last verified {formatVerifiedAt(offer.lastVerifiedAt)} GST · sample data
+              {offerVerificationLabel(offer)}
             </p>
           </div>
 
@@ -130,8 +130,19 @@ export function DealDialog({
           <div className="flex items-start gap-2 rounded-lg border border-line bg-white p-3 text-[11px] leading-relaxed text-slate-500">
             <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
             <span>
-              This is a prototype. No live prices are fetched and no affiliate tracking is
-              active. Continuing opens a sample retailer URL in a new tab.
+              {offer.isLive ? (
+                <>
+                  This price was fetched live from Google Shopping (UAE) and is cached for
+                  up to 6 hours. The retailer&apos;s price, stock and delivery fee may have
+                  changed since — confirm the total on {store.name} before paying. No
+                  affiliate tracking is active yet.
+                </>
+              ) : (
+                <>
+                  This is a sample offer. No live prices are shown here and no affiliate
+                  tracking is active. Continuing opens a sample retailer URL in a new tab.
+                </>
+              )}
             </span>
           </div>
         </div>

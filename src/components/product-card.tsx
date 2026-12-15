@@ -9,20 +9,31 @@ import { WarrantyBadge } from "@/components/offer-badges";
 import { formatAED, lowestOffer, lowestTotal } from "@/lib/mock-data";
 import type { ProductWithOffers } from "@/types/pricely";
 
-export function ProductCard({ product }: { product: ProductWithOffers }) {
+export function ProductCard({
+  product,
+  query,
+}: {
+  product: ProductWithOffers;
+  query?: string;
+}) {
   const best = lowestOffer(product);
   const total = lowestTotal(product);
+  const href = query?.trim()
+    ? `/product/${product.slug}?q=${encodeURIComponent(query.trim())}`
+    : `/product/${product.slug}`;
 
   return (
     <article className="group flex flex-col rounded-2xl border border-line bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.35)]">
       <div className="relative">
         <Link
-          href={`/product/${product.slug}`}
+          href={href}
           aria-label={`Compare prices for ${product.name}`}
           className="block"
         >
           <ProductVisual
             icon={product.icon}
+            imageUrl={product.imageUrl}
+            label={product.isLive ? undefined : "Sample product image"}
             className="aspect-[4/3] w-full transition-transform duration-300 group-hover:scale-[1.01]"
           />
         </Link>
@@ -44,18 +55,26 @@ export function ProductCard({ product }: { product: ProductWithOffers }) {
           <p className="text-[11px] font-semibold uppercase tracking-wide text-electric">
             {product.category}
           </p>
-          <span className="flex items-center gap-1 text-xs font-medium text-slate-600">
-            <Star className="size-3.5 fill-amber-400 text-amber-400" />
-            {product.rating.toFixed(1)}
-          </span>
+          {product.isLive ? (
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+              Live UAE prices
+            </span>
+          ) : (
+            <span className="flex items-center gap-1 text-xs font-medium text-slate-600">
+              <Star className="size-3.5 fill-amber-400 text-amber-400" />
+              {product.rating.toFixed(1)}
+            </span>
+          )}
         </div>
-        <Link href={`/product/${product.slug}`}>
+        <Link href={href}>
           <h3 className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug text-navy transition-colors group-hover:text-electric">
             {product.name}
           </h3>
         </Link>
         <p className="mt-1.5 line-clamp-1 text-xs text-slate-500">
-          {product.specs.slice(0, 3).join(" · ")}
+          {product.isLive
+            ? `${product.brand} · ${product.offers.length} live UAE offers`
+            : product.specs.slice(0, 3).join(" · ")}
         </p>
 
         <div className="mt-auto pt-4">
@@ -84,7 +103,7 @@ export function ProductCard({ product }: { product: ProductWithOffers }) {
             asChild
             className="mt-3.5 w-full rounded-lg bg-electric text-sm font-semibold text-white hover:bg-electric-dark"
           >
-            <Link href={`/product/${product.slug}`}>Compare Prices</Link>
+            <Link href={href}>Compare Prices</Link>
           </Button>
         </div>
       </div>
