@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,6 +12,7 @@ import {
 import { ProductCard } from "@/components/product-card";
 import { ProductGlyph } from "@/components/product-visual";
 import { SearchBar } from "@/components/search-bar";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   categories,
   mockOffers,
@@ -18,6 +20,31 @@ import {
   productViews,
   trendingProducts,
 } from "@/lib/mock-data";
+import { homepageSchema } from "@/lib/seo";
+import {
+  SITE_DEFAULT_TITLE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from "@/lib/site-config";
+
+export const metadata: Metadata = {
+  title: { absolute: SITE_DEFAULT_TITLE },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    siteName: SITE_NAME,
+    type: "website",
+    locale: "en_AE",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+};
 
 const steps = [
   {
@@ -37,6 +64,7 @@ const steps = [
 export default function Home() {
   return (
     <>
+      <JsonLd data={homepageSchema()} />
       <section className="relative overflow-hidden bg-navy">
         <div
           aria-hidden="true"

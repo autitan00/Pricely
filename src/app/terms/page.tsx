@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
+import { createMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Price Disclaimer — Pricely",
+export const metadata: Metadata = createMetadata({
+  title: "Terms & Price Disclaimer",
   description:
     "Clear terms for using Pricely: final prices, stock and warranties are confirmed on the retailer's site, and seller scores and guides are informational.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

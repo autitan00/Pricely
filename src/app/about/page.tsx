@@ -4,12 +4,14 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
 import { Button } from "@/components/ui/button";
+import { createMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createMetadata({
   title: "About Pricely — How we rank UAE electronics offers",
   description:
     "How Pricely ranks offers strictly by total landed cost, handles live UAE price feeds and seller trust, and where the prototype stops.",
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

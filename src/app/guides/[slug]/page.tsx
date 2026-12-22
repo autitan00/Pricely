@@ -12,6 +12,7 @@ import {
   Store,
 } from "lucide-react";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import {
   getGuide,
@@ -19,6 +20,7 @@ import {
   guides,
   type GuideIconKey,
 } from "@/lib/guides";
+import { createMetadata, guideSchema } from "@/lib/seo";
 
 const guideIcons: Record<GuideIconKey, typeof ShieldCheck> = {
   warranty: BadgeCheck,
@@ -40,13 +42,16 @@ export async function generateMetadata({
   const guide = getGuide(slug);
   if (!guide) {
     return {
-      title: "Shopping guide not found — Pricely",
+      title: "Shopping guide not found",
+      robots: { index: false, follow: false },
     };
   }
-  return {
-    title: `${guide.title} — Pricely Guides`,
+  return createMetadata({
+    title: guide.title,
     description: guide.excerpt,
-  };
+    path: `/guides/${guide.slug}`,
+    type: "article",
+  });
 }
 
 export default async function GuidePage({
@@ -62,11 +67,13 @@ export default async function GuidePage({
   const related = getRelatedGuides(guide);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <nav
-        aria-label="Breadcrumb"
-        className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500"
-      >
+    <>
+      <JsonLd data={guideSchema(guide)} />
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500"
+        >
         <Link href="/" className="transition-colors hover:text-navy">
           Home
         </Link>
@@ -243,5 +250,6 @@ export default async function GuidePage({
         </aside>
       </div>
     </div>
+    </>
   );
 }

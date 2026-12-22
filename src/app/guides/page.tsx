@@ -12,12 +12,14 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { guides, type GuideIconKey } from "@/lib/guides";
+import { createMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "UAE Electronics Shopping Guides — Pricely",
+export const metadata: Metadata = createMetadata({
+  title: "UAE Electronics Shopping Guides",
   description:
     "Practical guides to UAE warranties, true landed cost, spotting suspicious online stores and choosing between marketplaces and independent shops.",
-};
+  path: "/guides",
+});
 
 const guideIcons: Record<GuideIconKey, typeof BookOpen> = {
   warranty: BadgeCheck,

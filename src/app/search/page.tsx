@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 
 import { LiveSearchResults } from "@/components/live-search-results";
 import { SearchBar } from "@/components/search-bar";
+import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Compare prices — Pricely",
-  description:
-    "Search live UAE electronics prices from Google Shopping, cached for 6 hours and sorted by total landed cost with shipping included.",
+  ...createMetadata({
+    title: "Compare prices",
+    description:
+      "Search live UAE electronics prices from Google Shopping, cached for 6 hours and sorted by total landed cost with shipping included.",
+    path: "/search",
+  }),
+  robots: { index: false, follow: true },
 };
 
 export default async function SearchPage({

@@ -203,7 +203,7 @@ export function TrustSheet({
               <a
                 href={offer.affiliateUrl || store.website}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="nofollow sponsored noopener noreferrer"
               >
                 Visit {store.name} <ExternalLink className="size-4" />
               </a>

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
+import { createMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy & Local Storage — Pricely",
+export const metadata: Metadata = createMetadata({
+  title: "Privacy & Local Storage",
   description:
     "An honest summary of what Pricely stores in your browser, how search queries are used, and what happens with Trust Check and reports.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

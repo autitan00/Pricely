@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 
 import { InfoNote, InfoPage } from "@/components/info-page";
 import { ReportForm } from "@/components/report-form";
+import { createMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Report an Issue — Pricely",
+export const metadata: Metadata = createMetadata({
+  title: "Report an Issue",
   description:
     "Report a wrong price, broken retailer link or suspicious seller. In this prototype, reports are stored locally in your browser.",
-};
+  path: "/report",
+});
 
 export default function ReportPage() {
   return (

@@ -157,7 +157,11 @@ export function DealDialog({
           </Button>
           {offer.inStock ? (
             <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
-              <a href={offer.affiliateUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                href={offer.affiliateUrl}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+              >
                 Continue to {store.name} <ExternalLink className="size-3.5" />
               </a>
             </Button>

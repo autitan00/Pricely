@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Wishlist — Pricely",
+  title: "Wishlist",
   description: "Your saved UAE electronics comparisons, stored locally in this browser.",
+  alternates: { canonical: "/wishlist" },
+  robots: { index: false, follow: true },
 };
 
 export default function WishlistLayout({

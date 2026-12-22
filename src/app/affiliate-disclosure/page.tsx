@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
+import { createMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Affiliate Disclosure — Pricely",
+export const metadata: Metadata = createMetadata({
+  title: "Affiliate Disclosure",
   description:
     "How Pricely may earn from retailer links, why ranking is never for sale, and how future ads or sponsorships would be labelled.",
-};
+  path: "/affiliate-disclosure",
+});
 
 export default function AffiliateDisclosurePage() {
   return (

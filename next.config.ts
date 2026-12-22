@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents:false,
   images: {
-    unoptimized: process.env.NODE_ENV === 'development',
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -20,9 +20,6 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['**.app', '**.dev', '**.ai'],
   typescript: {
     ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
   },
   turbopack: {
     rules: {

@@ -29,6 +29,7 @@ import {
 } from "@/components/offer-badges";
 import { PriceHistoryCard } from "@/components/price-history-card";
 import { ProductVisual } from "@/components/product-visual";
+import { JsonLd } from "@/components/seo/json-ld";
 import { StoreLogo } from "@/components/store-logo";
 import { TargetPriceAlert } from "@/components/target-price-alert";
 import { WishlistButton } from "@/components/wishlist-button";
@@ -44,6 +45,7 @@ import {
   type OfferWithStore,
   type ProductWithOffers,
 } from "@/lib/mock-data";
+import { liveProductSchema } from "@/lib/seo";
 import type {
   ComparisonMeta,
   ConditionFilter,
@@ -120,8 +122,11 @@ export function ProductComparison({
     setSort("price");
   };
 
+  const productSchema = meta.isFallback ? null : liveProductSchema(product);
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      {productSchema ? <JsonLd data={productSchema} /> : null}
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-xs text-slate-500"
