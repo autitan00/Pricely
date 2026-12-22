@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
+
+export const metadata: Metadata = {
+  title: "Affiliate Disclosure — Pricely",
+  description:
+    "How Pricely may earn from retailer links, why ranking is never for sale, and how future ads or sponsorships would be labelled.",
+};
+
+export default function AffiliateDisclosurePage() {
+  return (
+    <InfoPage
+      eyebrow="Transparency"
+      title="Affiliate Disclosure"
+      intro="Pricely is reader-supported. If we earn a commission when you buy through a link on this site, we want you to know exactly how that works — and what it never changes."
+    >
+      <InfoSection title="How retailer links may work">
+        <p>
+          Some links from Pricely to a retailer may be affiliate links. If you click one and
+          buy something, the retailer may pay Pricely a small commission. You do not pay
+          more because of it, and the price you see on Pricely is not increased to cover it.
+        </p>
+        <p>
+          Our link wrapper normalises the destination URL and, when affiliate programs are
+          connected, appends the relevant tracking parameters. In this prototype no
+          affiliate program is active yet: the wrapper is a placeholder for Amazon.ae,
+          ArabClicks and Awin, and links simply open the retailer&apos;s page.
+        </p>
+      </InfoSection>
+
+      <InfoSection title="Ranking is never for sale">
+        <p>
+          Offers are ranked strictly by{" "}
+          <span className="font-semibold text-navy">total landed cost</span> — base price
+          plus shipping — with out-of-stock offers always last. Commission rates,
+          partnerships and advertising spend never influence the order.
+        </p>
+        <p>
+          Whether a retailer pays us or not, a cheaper delivered offer ranks above a more
+          expensive one. Seller trust scores and warranty badges are shown as context and do
+          not affect price ranking. You can filter the list yourself at any time.
+        </p>
+      </InfoSection>
+
+      <InfoSection title="Future ads and sponsorships">
+        <p>
+          If Pricely introduces display advertising, sponsored placements or brand
+          partnerships in future, they will be clearly labelled as advertising or
+          sponsorship and kept separate from organic price rankings.
+        </p>
+        <ul className="space-y-2 rounded-xl border border-line bg-mist/50 p-4 text-xs text-slate-600">
+          <li className="flex items-start gap-2">
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span>Sponsored content will never be disguised as an organic lowest price.</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span>Advertisers will not be able to edit shopping guides, seller notes or scores.</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span>Any change to this model will be reflected on this page.</span>
+          </li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection title="External stores are not our shop">
+        <p>
+          Pricely does not sell products. When you click through to a retailer, you are
+          dealing directly with that business — its prices, stock, delivery, returns and
+          warranty terms apply. A link or a ranking is not an endorsement or a guarantee of
+          the seller.
+        </p>
+        <p>
+          Always confirm the final price, warranty type and returns policy on the
+          retailer&apos;s checkout page. If a deal looks unusually cheap, run a{" "}
+          <Link href="/trust-check" className="font-semibold text-electric hover:underline">
+            Trust Check
+          </Link>{" "}
+          before paying, and read our guide on{" "}
+          <Link
+            href="/guides/spot-suspicious-online-electronics-stores-uae"
+            className="font-semibold text-electric hover:underline"
+          >
+            spotting suspicious online stores
+          </Link>
+          .
+        </p>
+      </InfoSection>
+
+      <InfoNote tone="amber">
+        <span className="font-semibold">Prototype note:</span> no affiliate commissions,
+        sponsored placements or advertising are active in this demo build. This page
+        describes how the product is designed to work and will be updated before any
+        monetisation goes live.
+      </InfoNote>
+    </InfoPage>
+  );
+}

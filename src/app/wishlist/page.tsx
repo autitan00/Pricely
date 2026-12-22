@@ -5,9 +5,10 @@ import { ArrowRight, Heart, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ProductCard } from "@/components/product-card";
+import { TargetPriceAlert } from "@/components/target-price-alert";
 import { useWishlist } from "@/components/wishlist-provider";
 import { Button } from "@/components/ui/button";
-import { getProductView } from "@/lib/mock-data";
+import { getProductView, lowestTotal } from "@/lib/mock-data";
 import type { ProductWithOffers } from "@/types/pricely";
 
 export default function WishlistPage() {
@@ -62,9 +63,17 @@ export default function WishlistPage() {
           ))}
         </div>
       ) : saved.length > 0 ? (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {saved.map((product) => (
-            <ProductCard key={product.slug} product={product} />
+            <div key={product.slug} className="flex min-w-0 flex-col gap-3">
+              <ProductCard product={product} />
+              <TargetPriceAlert
+                slug={product.slug}
+                name={product.name}
+                currentPrice={lowestTotal(product)}
+                variant="compact"
+              />
+            </div>
           ))}
         </div>
       ) : (
@@ -93,7 +102,9 @@ export default function WishlistPage() {
       {ready && saved.length > 0 ? (
         <div className="mt-6 flex items-center gap-2 rounded-xl border border-line bg-mist/50 px-4 py-3 text-[11px] text-slate-500">
           <Heart className="size-3.5 text-electric" />
-          Saved models are stored in this browser only and contain sample prices.
+          Saved models and target price alerts are stored in this browser only. Sample
+          prices are for demonstration; automatic email and push alerts will activate once
+          user accounts are connected.
         </div>
       ) : null}
     </div>

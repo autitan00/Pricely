@@ -27,8 +27,10 @@ import {
   StoreTypeBadge,
   WarrantyBadge,
 } from "@/components/offer-badges";
+import { PriceHistoryCard } from "@/components/price-history-card";
 import { ProductVisual } from "@/components/product-visual";
 import { StoreLogo } from "@/components/store-logo";
+import { TargetPriceAlert } from "@/components/target-price-alert";
 import { WishlistButton } from "@/components/wishlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -266,6 +268,18 @@ export function ProductComparison({
           </div>
         </div>
       </div>
+
+      <section
+        aria-label="Price history and target price alert"
+        className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]"
+      >
+        <PriceHistoryCard product={product} meta={meta} />
+        <TargetPriceAlert
+          slug={product.slug}
+          name={product.name}
+          currentPrice={totalCost(best)}
+        />
+      </section>
 
       <section id="offers" className="mt-8 scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-3">

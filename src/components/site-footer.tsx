@@ -11,8 +11,9 @@ export function PrototypeBanner() {
       <div className="mx-auto flex w-full max-w-6xl items-start gap-3 px-4 py-3 sm:items-center sm:px-6">
         <Info className="mt-0.5 size-4 shrink-0 text-electric sm:mt-0" />
         <p className="text-xs leading-relaxed text-navy-muted sm:text-sm">
-          <span className="font-semibold text-navy">Prototype Preview:</span> Prices and
-          seller scores shown are sample demonstration data — not live retailer pricing.
+          <span className="font-semibold text-navy">Prototype Preview:</span> Sample
+          prices, seller scores and trends are demonstration data. Live UAE results are
+          clearly labelled, and final prices are confirmed on the retailer&apos;s site.
         </p>
       </div>
     </div>
@@ -70,6 +71,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/trust-check" className="transition-colors hover:text-white">
+                  Trust Check
+                </Link>
+              </li>
+              <li>
                 <Link href="/wishlist" className="transition-colors hover:text-white">
                   My wishlist
                 </Link>
@@ -123,9 +129,35 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 border-t border-white/10 pt-6">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
+            <Link href="/about" className="transition-colors hover:text-white">
+              About Pricely
+            </Link>
+            <Link href="/trust-check" className="transition-colors hover:text-white">
+              Trust Check
+            </Link>
+            <Link href="/report" className="transition-colors hover:text-white">
+              Report an issue
+            </Link>
+            <Link
+              href="/affiliate-disclosure"
+              className="transition-colors hover:text-white"
+            >
+              Affiliate disclosure
+            </Link>
+            <Link href="/privacy" className="transition-colors hover:text-white">
+              Privacy &amp; local storage
+            </Link>
+            <Link href="/terms" className="transition-colors hover:text-white">
+              Terms &amp; price disclaimer
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Pricely. A front-end prototype for demonstration purposes.</p>
-          <p>Sample data only · No paid APIs connected</p>
+          <p>Prototype · Live prices when connected, sample data otherwise</p>
         </div>
       </div>
     </footer>

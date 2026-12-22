@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, Check, ChevronDown, Heart, Menu } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Heart, Menu, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import { PricelyLogo } from "@/components/pricely-logo";
@@ -49,12 +49,22 @@ export function SiteHeader() {
             <Link
               href="/guides"
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-mist hover:text-navy",
-                pathname === "/guides" && "text-navy",
+                "flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-mist hover:text-navy",
+                pathname.startsWith("/guides") && "text-navy",
               )}
             >
               <BookOpen className="size-4" />
-              Shopping Guides
+              <span className="lg:hidden xl:inline">Shopping </span>Guides
+            </Link>
+            <Link
+              href="/trust-check"
+              className={cn(
+                "flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-mist hover:text-navy",
+                pathname.startsWith("/trust-check") && "text-navy",
+              )}
+            >
+              <ShieldCheck className="size-4" />
+              Trust Check
             </Link>
           </nav>
         </div>
@@ -168,6 +178,13 @@ export function SiteHeader() {
                 className="cursor-pointer py-2"
               >
                 Shopping Guides
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => router.push("/trust-check")}
+                className="cursor-pointer gap-2 py-2"
+              >
+                <ShieldCheck className="size-4 text-electric" />
+                Trust Check
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={() => router.push("/wishlist")}
