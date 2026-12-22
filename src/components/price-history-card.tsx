@@ -129,7 +129,11 @@ export function PriceHistoryCard({
           </div>
 
           <div className="mt-3 h-44 w-full min-w-0 overflow-hidden">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              initialDimension={{ width: 320, height: 176 }}
+            >
               <LineChart
                 data={points}
                 margin={{ top: 8, right: 8, left: 0, bottom: 0 }}

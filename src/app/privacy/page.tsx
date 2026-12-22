@@ -75,8 +75,8 @@ export default function PrivacyPage() {
         <p>
           To avoid repeat lookups, the normalised query, product details and offers are
           cached for up to six hours in Supabase. The cache is for price data — it is not
-          used to build a personal profile. When live keys are not configured, searches are
-          matched locally against the sample catalogue and no external price request is
+          used to build a personal profile. When live pricing isn't connected yet, searches
+          are matched locally against the sample catalogue and no external price request is
           made.
         </p>
       </InfoSection>

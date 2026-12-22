@@ -372,12 +372,10 @@ export function LiveSearchResults({
       <div className="mt-4 flex items-start gap-2 rounded-xl border border-line bg-mist/60 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
         <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
         <span>
-          <span className="font-semibold text-navy">Sample data shown.</span>{" "}
+          <span className="font-semibold text-navy">Sample demo data.</span>{" "}
           {requestFailed
-            ? "The live price request failed, so results below come from Pricely's bundled electronics catalogue."
-            : data?.message
-              ? `${data.message} Results below come from Pricely's bundled electronics catalogue.`
-              : "Live prices are not available right now — results below come from Pricely's bundled electronics catalogue."}
+            ? "Live UAE prices are temporarily unavailable, so results below come from Pricely's bundled sample catalogue."
+            : "Live UAE prices aren't connected yet, so results below come from Pricely's bundled sample catalogue."}
         </span>
       </div>
 

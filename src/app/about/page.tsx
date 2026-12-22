@@ -58,7 +58,7 @@ export default function AboutPage() {
         </p>
         <p>
           Live results display a freshness badge such as “Live UAE Prices” or “Verified
-          Cache” with the last update time. If live keys are not configured, the feed
+          Cache” with the last update time. If live pricing isn't connected yet, the feed
           returns no matches, or an upstream error occurs, Pricely falls back to the bundled
           sample catalogue and tells you so. Sample data is demonstration data and never
           presented as live.
