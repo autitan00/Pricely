@@ -1,10 +1,19 @@
 "use client";
 
-import { AlertTriangle, ExternalLink, Info, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  ExternalLink,
+  Info,
+  ShieldCheck,
+} from "lucide-react";
 
 import { StoreLogo } from "@/components/store-logo";
 import { StoreTypeBadge, WarrantyBadge } from "@/components/offer-badges";
 import { Button } from "@/components/ui/button";
+import { resolveOfferDestination } from "@/lib/offer-links";
 import {
   Dialog,
   DialogContent,
@@ -33,10 +42,38 @@ export function DealDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const [copied, setCopied] = useState(false);
+
   if (!offer) return null;
 
   const store = offer.store;
   const total = totalCost(offer);
+  const destination = resolveOfferDestination(offer, product.name);
+
+  const handleCopy = async () => {
+    const write = async () => {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(destination.href);
+        return;
+      }
+      const area = document.createElement("textarea");
+      area.value = destination.href;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    };
+    try {
+      await write();
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -140,10 +177,21 @@ export function DealDialog({
               ) : (
                 <>
                   This is a sample offer. No live prices are shown here and no affiliate
-                  tracking is active. Continuing opens a sample retailer URL in a new tab.
+                  tracking is active. Continuing opens a sample retailer search link in a
+                  new tab.
                 </>
               )}
             </span>
+          </div>
+
+          <div className="rounded-lg border border-line bg-white p-3">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              Destination
+            </p>
+            <p className="mt-1 break-all text-[11px] text-slate-600">{destination.href}</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
+              {destination.note}
+            </p>
           </div>
         </div>
 
@@ -155,16 +203,31 @@ export function DealDialog({
           >
             Stay on Pricely
           </Button>
-          {offer.inStock ? (
-            <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
-              <a
-                href={offer.affiliateUrl}
-                target="_blank"
-                rel="nofollow sponsored noopener noreferrer"
+          {offer.inStock && destination.href ? (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCopy}
+                className="gap-2 border-line bg-white text-navy hover:bg-mist"
               >
-                Continue to {store.name} <ExternalLink className="size-3.5" />
-              </a>
-            </Button>
+                {copied ? (
+                  <Check className="size-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
+                {copied ? "Copied" : "Copy link"}
+              </Button>
+              <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
+                <a
+                  href={destination.href}
+                  target="_blank"
+                  rel="nofollow sponsored noopener noreferrer"
+                >
+                  {destination.label} <ExternalLink className="size-3.5" />
+                </a>
+              </Button>
+            </div>
           ) : (
             <Button disabled className="gap-2 bg-slate-300 text-white">
               Currently out of stock

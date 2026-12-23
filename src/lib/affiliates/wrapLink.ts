@@ -1,17 +1,143 @@
 /**
  * Single outbound-link wrapper for every "View Deal" / retailer link.
  *
- * Right now it returns the raw retailer URL. When affiliate accounts are
- * approved, enable the relevant block below — no UI or API code needs to
- * change because every outbound link already passes through here.
+ * It validates every destination before returning it, builds safe retailer
+ * search URLs for sample offers, and (when affiliate accounts are approved)
+ * adds tracking tags without changing any UI code.
  */
-export function wrapAffiliateUrl(url: string, retailerName: string): string {
-  if (!url) return url;
 
-  let clean = url.trim();
-  if (!/^https?:\/\//i.test(clean)) {
-    clean = `https://${clean}`;
+/** True only for a well-formed, absolute https URL with a real host. */
+export function isValidHttpUrl(value: string | null | undefined): boolean {
+  if (!value) return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "#" || /^about:/i.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return false;
+    if (!parsed.hostname || !parsed.hostname.includes(".")) return false;
+    // Reserved documentation/placeholder domains never resolve.
+    if (parsed.hostname === "example.com" || parsed.hostname.endsWith(".example")) {
+      return false;
+    }
+    if (parsed.hostname.endsWith(".invalid") || parsed.hostname.endsWith(".test")) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
   }
+}
+
+export function normalizeHttpUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  let clean = value.trim();
+  if (!clean) return null;
+  if (/^http:\/\//i.test(clean)) clean = `https://${clean.slice(7)}`;
+  else if (!/^https:\/\//i.test(clean)) clean = `https://${clean}`;
+  if (!isValidHttpUrl(clean)) return null;
+  try {
+    return new URL(clean).toString();
+  } catch {
+    return null;
+  }
+}
+
+type SearchBuilder = {
+  pattern: RegExp;
+  build: (query: string) => string;
+  /** Verified to respond (not 404) from this environment. */
+  verified: boolean;
+};
+
+const SEARCH_BUILDERS: SearchBuilder[] = [
+  {
+    pattern: /amazon/i,
+    build: (q) => `https://www.amazon.ae/s?k=${q}`,
+    verified: true,
+  },
+  {
+    pattern: /noon/i,
+    build: (q) => `https://www.noon.com/uae-en/search?q=${q}`,
+    verified: true,
+  },
+  {
+    pattern: /sharaf/i,
+    build: (q) => `https://www.sharafdg.com/catalogsearch/result/?q=${q}`,
+    verified: false,
+  },
+  {
+    pattern: /jumbo/i,
+    build: (q) => `https://www.jumbo.ae/search/${q}`,
+    verified: true,
+  },
+  {
+    pattern: /e-?max\b|emax/i,
+    build: (q) => `https://www.emaxme.com/catalogsearch/result/?q=${q}`,
+    verified: false,
+  },
+  {
+    pattern: /carrefour/i,
+    build: (q) => `https://www.carrefouruae.com/mafuae/en/search?query=${q}`,
+    verified: true,
+  },
+  {
+    pattern: /apple/i,
+    build: (q) => `https://www.apple.com/ae/search?search=${q}`,
+    verified: true,
+  },
+  {
+    pattern: /microless/i,
+    build: (q) => `https://www.microless.com/search/?q=${q}`,
+    verified: false,
+  },
+];
+
+export interface RetailerSearchUrl {
+  href: string;
+  /** "retailer" when the URL is on the retailer's own domain. */
+  via: "retailer" | "google";
+}
+
+/**
+ * Build a safe search URL for a retailer. Never returns a placeholder or a
+ * relative link: unknown/placeholder retailers fall back to a Google Shopping
+ * search for the retailer and product.
+ */
+export function buildRetailerSearchUrl(
+  retailerName: string,
+  productName: string,
+  website?: string,
+): RetailerSearchUrl {
+  const productQuery = encodeURIComponent(productName.trim().slice(0, 180));
+
+  const match = SEARCH_BUILDERS.find((builder) => builder.pattern.test(retailerName));
+  if (match) {
+    return { href: match.build(productQuery), via: "retailer" };
+  }
+
+  let host: string | null = null;
+  if (isValidHttpUrl(website)) {
+    try {
+      host = new URL(website as string).hostname.replace(/^www\./i, "");
+    } catch {
+      host = null;
+    }
+  }
+  const googleQuery = encodeURIComponent(
+    (host
+      ? `site:${host} ${productName.trim()}`
+      : `${productName.trim()} ${retailerName.trim()} UAE`
+    ).slice(0, 200),
+  );
+  return {
+    href: `https://www.google.com/search?tbm=shop&q=${googleQuery}`,
+    via: "google",
+  };
+}
+
+export function wrapAffiliateUrl(url: string, retailerName: string): string {
+  const clean = normalizeHttpUrl(url);
+  if (!clean) return "";
 
   const retailer = retailerName.trim().toLowerCase();
   const isAmazon = retailer.includes("amazon");

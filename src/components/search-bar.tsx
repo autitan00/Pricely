@@ -56,11 +56,16 @@ export function SearchBar({
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, []);
 
-  const goToProduct = (slug: string) => {
+  const goToProduct = (slug: string, queryTerm?: string) => {
     setOpen(false);
     setActiveIndex(-1);
     inputRef.current?.blur();
-    router.push(`/product/${slug}`);
+    const term = queryTerm?.trim();
+    router.push(
+      term
+        ? `/product/${encodeURIComponent(slug)}?q=${encodeURIComponent(term)}`
+        : `/product/${encodeURIComponent(slug)}`,
+    );
   };
 
   const goToSearch = (trimmed: string) => {
@@ -96,7 +101,7 @@ export function SearchBar({
       const data = (await response.json()) as Partial<CompareResponse>;
       if (data.product?.slug && Array.isArray(data.offers) && data.offers.length > 0) {
         setSubmitStatus(null);
-        goToProduct(data.product.slug);
+        goToProduct(data.product.slug, trimmed);
         return;
       }
       goToSearch(trimmed);

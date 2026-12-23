@@ -145,12 +145,21 @@ export function ProductLiveShell({
               ? "The live UAE price feed didn't return any matches. Try a more specific model name or search again."
               : "No UAE retailers matched this model right now. Try a more specific model name."}
           </p>
-          <Button
-            asChild
-            className="mt-5 gap-2 rounded-lg bg-electric text-white hover:bg-electric-dark"
-          >
-            <Link href={`/search?q=${encodeURIComponent(query)}`}>Search again</Link>
-          </Button>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <Button
+              asChild
+              className="gap-2 rounded-lg bg-electric text-white hover:bg-electric-dark"
+            >
+              <Link href={`/search?q=${encodeURIComponent(query)}`}>Search again</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="gap-2 rounded-lg border-line bg-white text-navy hover:bg-mist"
+            >
+              <Link href="/">Back to home</Link>
+            </Button>
+          </div>
         </div>
       </div>
     );

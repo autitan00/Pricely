@@ -130,6 +130,11 @@ export interface Offer {
   /** ISO 8601 timestamp of the last successful price verification. */
   lastVerifiedAt: string;
   affiliateUrl: string;
+  /**
+   * True when `affiliateUrl` is a retailer search/results page rather than a
+   * direct product listing (sample data or a substituted safe search link).
+   */
+  isSearchLink?: boolean;
   /** True when the offer came from a live UAE price fetch. */
   isLive?: boolean;
 }

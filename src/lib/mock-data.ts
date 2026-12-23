@@ -1,3 +1,4 @@
+import { buildRetailerSearchUrl } from "@/lib/affiliates/wrapLink";
 import type {
   Category,
   Offer,
@@ -37,14 +38,39 @@ export const SAMPLE_NOW = new Date("2026-12-12T13:40:00+04:00");
 const minutesAgo = (minutes: number) =>
   new Date(SAMPLE_NOW.getTime() - minutes * 60_000).toISOString();
 
-const affiliate = (website: string, query: string) =>
-  `${website.replace(/\/$/, "")}/search?q=${encodeURIComponent(query)}&utm_source=pricely&aff=pricely-sample`;
+const affiliate = (store: Store, query: string) =>
+  buildRetailerSearchUrl(store.name, query, store.website).href;
 
-export const categories: { name: Category; icon: ProductIcon }[] = [
-  { name: "Smartphones", icon: "smartphone" },
-  { name: "Laptops", icon: "laptop" },
-  { name: "Audio", icon: "headphones" },
-  { name: "Smartwatches", icon: "watch" },
+export const categories: {
+  name: Category;
+  icon: ProductIcon;
+  image: string;
+  blurb: string;
+}[] = [
+  {
+    name: "Smartphones",
+    icon: "smartphone",
+    image: "/images/categories/smartphones.jpg",
+    blurb: "Flagships & everyday phones",
+  },
+  {
+    name: "Laptops",
+    icon: "laptop",
+    image: "/images/categories/laptops.jpg",
+    blurb: "Ultrabooks & work machines",
+  },
+  {
+    name: "Audio",
+    icon: "headphones",
+    image: "/images/categories/audio.jpg",
+    blurb: "Headphones, earbuds & speakers",
+  },
+  {
+    name: "Smartwatches",
+    icon: "watch",
+    image: "/images/categories/smartwatches.jpg",
+    blurb: "Fitness & smart wearables",
+  },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -264,6 +290,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_iphone16",
     slug: "iphone-16-128gb",
+    imageUrl: "/images/products/iphone-16.jpg",
     name: "Apple iPhone 16 128GB",
     exactModelNumber: "MYE73AA/A",
     gtinBarcode: "0195949045913",
@@ -281,6 +308,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_s25",
     slug: "samsung-galaxy-s25-256gb",
+    imageUrl: "/images/products/galaxy-s25.jpg",
     name: "Samsung Galaxy S25 256GB",
     exactModelNumber: "SM-S931BZKA",
     gtinBarcode: "8806095853426",
@@ -297,6 +325,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_mba13",
     slug: "macbook-air-m3-13",
+    imageUrl: "/images/products/macbook-air-m3.jpg",
     name: 'Apple MacBook Air 13" M3 (8GB/256GB)',
     exactModelNumber: "MRXV3AA/A",
     gtinBarcode: "0195949659927",
@@ -314,6 +343,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_xm5",
     slug: "sony-wh-1000xm5",
+    imageUrl: "/images/products/sony-wh-1000xm5.jpg",
     name: "Sony WH-1000XM5 Wireless Headphones",
     exactModelNumber: "WH1000XM5B",
     gtinBarcode: "4548736132433",
@@ -331,6 +361,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_aw10",
     slug: "apple-watch-series-10-42mm",
+    imageUrl: "/images/products/apple-watch-series-10.jpg",
     name: "Apple Watch Series 10 42mm GPS",
     exactModelNumber: "MX3H3AA/A",
     gtinBarcode: "0195949671624",
@@ -347,6 +378,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_app2",
     slug: "airpods-pro-2-usbc",
+    imageUrl: "/images/products/airpods-pro-2.jpg",
     name: "Apple AirPods Pro 2 (USB-C)",
     exactModelNumber: "MTJV3AA/A",
     gtinBarcode: "0194253396909",
@@ -363,6 +395,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_xps13",
     slug: "dell-xps-13-plus",
+    imageUrl: "/images/products/dell-xps-13.jpg",
     name: "Dell XPS 13 Plus (i7/16GB/512GB)",
     exactModelNumber: "XPS13P-9340",
     gtinBarcode: "5397184777341",
@@ -379,6 +412,7 @@ export const mockProducts: Product[] = [
   {
     id: "prd_gw7",
     slug: "samsung-galaxy-watch-7-44mm",
+    imageUrl: "/images/products/galaxy-watch-7.jpg",
     name: "Samsung Galaxy Watch 7 44mm",
     exactModelNumber: "SM-L300NZSA",
     gtinBarcode: "8806095576035",
@@ -429,7 +463,8 @@ const offer = (input: OfferInput): Offer => {
     inStock: input.inStock ?? true,
     stockNote: input.stockNote,
     lastVerifiedAt: minutesAgo(input.minutesAgo),
-    affiliateUrl: affiliate(store.website, product?.name ?? input.productSlug),
+    affiliateUrl: affiliate(store, product?.name ?? input.productSlug),
+    isSearchLink: true,
   };
 };
 

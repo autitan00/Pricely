@@ -24,6 +24,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { OfferWithStore } from "@/lib/mock-data";
+import { resolveOfferDestination, resolveStoreWebsite } from "@/lib/offer-links";
 import { cn } from "@/lib/utils";
 
 function scoreTone(score: number) {
@@ -51,16 +52,20 @@ const breakdownLabels: {
 
 export function TrustSheet({
   offer,
+  productName,
   open,
   onOpenChange,
 }: {
   offer: OfferWithStore | null;
+  productName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   if (!offer) return null;
 
   const { store, shopTrust: seller } = offer;
+  const destination = resolveOfferDestination(offer, productName);
+  const storeWebsite = resolveStoreWebsite(store);
   const tone = scoreTone(seller.score);
   const trustpilotUrl = seller.trustpilotSearchUrl || seller.trustpilotProfileUrl;
   const trustpilotIsSearch = Boolean(seller.trustpilotSearchUrl);
@@ -201,11 +206,11 @@ export function TrustSheet({
               className="w-full gap-2 border-line bg-white text-navy hover:bg-mist"
             >
               <a
-                href={offer.affiliateUrl || store.website}
+                href={destination.href}
                 target="_blank"
                 rel="nofollow sponsored noopener noreferrer"
               >
-                Visit {store.name} <ExternalLink className="size-4" />
+                {destination.label} <ExternalLink className="size-4" />
               </a>
             </Button>
             <p className="pt-1 text-center text-[10px] text-slate-400">
@@ -395,8 +400,12 @@ export function TrustSheet({
             variant="outline"
             className="w-full gap-2 border-line bg-white text-navy hover:bg-mist"
           >
-            <a href={store.website} target="_blank" rel="noopener noreferrer">
-              Verify on {store.name} <ExternalLink className="size-4" />
+            <a
+              href={storeWebsite.href}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+            >
+              {storeWebsite.label} <ExternalLink className="size-4" />
             </a>
           </Button>
           <p className="pt-1 text-center text-[10px] text-slate-400">

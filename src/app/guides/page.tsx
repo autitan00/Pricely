@@ -51,41 +51,55 @@ export default function GuidesPage() {
           return (
             <article
               key={guide.slug}
-              className="group flex flex-col rounded-2xl border border-line bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,0.4)] sm:p-6"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,0.4)]"
             >
-              <div className="flex items-center justify-between gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-electric-soft text-electric">
-                  <Icon className="size-5" />
+              <div className="relative aspect-[16/9] overflow-hidden bg-mist">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={guide.coverImage}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <span className="absolute bottom-2 right-3 rounded bg-black/45 px-1.5 py-0.5 text-[9px] font-medium text-white/90">
+                  {guide.coverCredit}
                 </span>
-                <Badge
-                  variant="outline"
-                  className="border-line bg-mist text-[10px] font-medium text-slate-500"
-                >
-                  {guide.category}
-                </Badge>
               </div>
-              <h2 className="mt-4 text-base font-semibold leading-snug text-navy">
-                <Link
-                  href={`/guides/${guide.slug}`}
-                  className="transition-colors hover:text-electric"
-                >
-                  {guide.title}
-                </Link>
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                {guide.excerpt}
-              </p>
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <Clock className="size-3.5" />
-                  {guide.readMinutes} min read
-                </span>
-                <Link
-                  href={`/guides/${guide.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-electric hover:text-electric-dark"
-                >
-                  Read guide <ArrowRight className="size-3.5" />
-                </Link>
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="grid size-10 place-items-center rounded-xl bg-electric-soft text-electric">
+                    <Icon className="size-5" />
+                  </span>
+                  <Badge
+                    variant="outline"
+                    className="border-line bg-mist text-[10px] font-medium text-slate-500"
+                  >
+                    {guide.category}
+                  </Badge>
+                </div>
+                <h2 className="mt-4 text-base font-semibold leading-snug text-navy">
+                  <Link
+                    href={`/guides/${guide.slug}`}
+                    className="transition-colors hover:text-electric"
+                  >
+                    {guide.title}
+                  </Link>
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                  {guide.excerpt}
+                </p>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <Clock className="size-3.5" />
+                    {guide.readMinutes} min read
+                  </span>
+                  <Link
+                    href={`/guides/${guide.slug}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-electric hover:text-electric-dark"
+                  >
+                    Read guide <ArrowRight className="size-3.5" />
+                  </Link>
+                </div>
               </div>
             </article>
           );

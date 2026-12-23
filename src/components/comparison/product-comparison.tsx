@@ -146,13 +146,16 @@ export function ProductComparison({
       </nav>
 
       <div className="mt-4 grid gap-7 rounded-2xl border border-line bg-white p-5 sm:p-7 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-9">
-        <ProductVisual
-          icon={product.icon}
-          imageUrl={product.imageUrl}
-          label={product.isLive ? undefined : "Sample product image"}
-          className="aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[320px]"
-          iconClassName="size-24"
-        />
+        <div className="rounded-2xl border border-line bg-mist/40 p-3 sm:p-4">
+          <ProductVisual
+            icon={product.icon}
+            imageUrl={product.imageUrl}
+            label={product.isLive ? undefined : "Sample photo"}
+            className="aspect-[4/3] w-full rounded-xl sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[320px]"
+            imageClassName="p-6 sm:p-8"
+            iconClassName="size-24"
+          />
+        </div>
 
         <div className="flex flex-col">
           <div className="flex flex-wrap items-center gap-2">
@@ -755,6 +758,7 @@ export function ProductComparison({
 
       <TrustSheet
         offer={trustOffer}
+        productName={product.name}
         open={trustOffer !== null}
         onOpenChange={(open) => {
           if (!open) setTrustOffer(null);

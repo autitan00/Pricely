@@ -6,7 +6,7 @@ import { WishlistButton } from "@/components/wishlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WarrantyBadge } from "@/components/offer-badges";
-import { formatAED, lowestOffer, lowestTotal } from "@/lib/mock-data";
+import { formatAED, lowestOffer, lowestTotal, priceRange } from "@/lib/mock-data";
 import type { ProductWithOffers } from "@/types/pricely";
 
 export function ProductCard({
@@ -18,6 +18,8 @@ export function ProductCard({
 }) {
   const best = lowestOffer(product);
   const total = lowestTotal(product);
+  const range = priceRange(product);
+  const spread = range.max - range.min;
   const href = query?.trim()
     ? `/product/${product.slug}?q=${encodeURIComponent(query.trim())}`
     : `/product/${product.slug}`;
@@ -33,7 +35,7 @@ export function ProductCard({
           <ProductVisual
             icon={product.icon}
             imageUrl={product.imageUrl}
-            label={product.isLive ? undefined : "Sample product image"}
+            label={product.isLive ? undefined : "Sample photo"}
             className="aspect-[4/3] w-full transition-transform duration-300 group-hover:scale-[1.01]"
           />
         </Link>
@@ -41,6 +43,11 @@ export function ProductCard({
           <Badge className="absolute left-3 top-3 border-0 bg-white/95 text-[10px] font-semibold text-navy shadow-sm ring-1 ring-line">
             {product.tag}
           </Badge>
+        ) : null}
+        {!product.isLive && spread >= 50 ? (
+          <span className="absolute bottom-3 left-3 rounded-full border border-emerald-200 bg-emerald-50/95 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 shadow-sm">
+            Save {formatAED(spread)}
+          </span>
         ) : null}
         <WishlistButton
           slug={product.slug}

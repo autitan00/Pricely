@@ -155,6 +155,23 @@ export function SiteFooter() {
           </div>
         </div>
 
+        <div className="mt-6 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <p className="max-w-3xl leading-relaxed">
+            <span className="font-medium text-slate-400">Photography:</span>{" "}
+            <Link
+              href="/images/CREDITS.md"
+              className="underline decoration-white/20 underline-offset-2 transition-colors hover:text-slate-300"
+            >
+              Wikimedia Commons contributors
+            </Link>{" "}
+            — メイド理世, Thomas Amberg, www.digitalpush.net, Hajoon0102, Green-Curtain,
+            Kyu3a, Mr.ちゅらさん, Meanwell Packaging, Shixart1985, Hannerdy, Raimond
+            Spekking, Wide Awake! (CC BY / CC BY-SA). CC0 and public-domain photos also
+            used.
+          </p>
+          <span className="shrink-0">Photos are illustrative, not the exact retailer listing.</span>
+        </div>
+
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Pricely. A front-end prototype for demonstration purposes.</p>
           <p>Prototype · Live prices when connected, sample data otherwise</p>

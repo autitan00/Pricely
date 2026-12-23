@@ -18,6 +18,8 @@ export interface Guide {
   readMinutes: number;
   updated: string;
   icon: GuideIconKey;
+  coverImage: string;
+  coverCredit: string;
   takeaways: string[];
   sections: GuideSection[];
   relatedSlugs: string[];
@@ -33,6 +35,8 @@ export const guides: Guide[] = [
     readMinutes: 7,
     updated: "December 2026",
     icon: "warranty",
+    coverImage: "/images/guides/warranty.jpg",
+    coverCredit: "Photo: Mr.ちゅらさん / CC BY-SA 4.0",
     takeaways: [
       "A UAE official warranty is backed by the manufacturer or its authorised UAE distributor and serviced through authorised centres.",
       "A seller warranty is fulfilled by the shop that sold you the device — the repair route, parts and speed depend on that business.",
@@ -123,6 +127,8 @@ export const guides: Guide[] = [
     readMinutes: 8,
     updated: "December 2026",
     icon: "calculator",
+    coverImage: "/images/guides/landed-cost.jpg",
+    coverCredit: "Photo: Meanwell Packaging / CC BY 2.0",
     takeaways: [
       "Landed cost is everything you pay to get the item to your door — not just the product price.",
       "UAE retail prices normally already include 5% VAT; cross-border imports can add VAT, customs duty and handling fees on top.",
@@ -212,6 +218,8 @@ export const guides: Guide[] = [
     readMinutes: 7,
     updated: "December 2026",
     icon: "shield",
+    coverImage: "/images/guides/seller-trust.jpg",
+    coverCredit: "Photo: Shixart1985 / CC BY 2.0",
     takeaways: [
       "Look for a pattern of risk signals, not a single red flag.",
       "Check the domain, company details, address, returns policy and payment methods before paying.",
@@ -306,6 +314,8 @@ export const guides: Guide[] = [
     readMinutes: 7,
     updated: "December 2026",
     icon: "store",
+    coverImage: "/images/guides/where-to-buy.jpg",
+    coverCredit: "Photo: DUSOAM 68 HNWUA / CC0",
     takeaways: [
       "On marketplaces, the seller matters as much as the platform — check who is selling and who is fulfilling.",
       "Authorised retailers charge more but usually offer the simplest official warranty and returns route.",

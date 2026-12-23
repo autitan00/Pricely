@@ -1,12 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { wrapAffiliateUrl } from "@/lib/affiliates/wrapLink";
 import {
-  mockStores,
-  productViews,
-  searchProductViews,
-  storeMap,
-} from "@/lib/mock-data";
+  buildRetailerSearchUrl,
+  normalizeHttpUrl,
+  wrapAffiliateUrl,
+} from "@/lib/affiliates/wrapLink";
+import { mockStores, productViews, storeMap } from "@/lib/mock-data";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   Category,
@@ -276,6 +275,9 @@ interface RawShoppingResult {
   thumbnail?: string;
   second_hand_condition?: string;
   condition?: string;
+  /** SerpApi product grouping fields — used to keep one exact product family. */
+  product_id?: string;
+  immersive_product_page_token?: string;
 }
 
 export interface ParsedLiveOffer {
@@ -336,6 +338,68 @@ function hostnameFallback(url: string): string {
   }
 }
 
+function productGroupToken(item: RawShoppingResult): string {
+  const token = item.immersive_product_page_token;
+  if (typeof token === "string" && token.trim()) return token.trim();
+  const id = item.product_id;
+  if (typeof id === "string" && id.trim()) return id.trim();
+  return "";
+}
+
+/**
+ * SerpApi can mix variants in one shopping response. When product grouping
+ * tokens are present, keep only the largest group so every offer describes the
+ * same product (storage/colour/etc.) as the title shown next to it.
+ */
+function scopeToProductGroup(results: RawShoppingResult[]): RawShoppingResult[] {
+  const counts = new Map<string, number>();
+  for (const item of results) {
+    const token = productGroupToken(item);
+    if (token) counts.set(token, (counts.get(token) ?? 0) + 1);
+  }
+  let bestToken = "";
+  let bestCount = 0;
+  for (const [token, count] of counts) {
+    if (count > bestCount) {
+      bestToken = token;
+      bestCount = count;
+    }
+  }
+  if (bestToken && bestCount >= 2) {
+    return results.filter((item) => productGroupToken(item) === bestToken);
+  }
+  return results;
+}
+
+/**
+ * Prefer a direct merchant URL. Google Shopping redirect links are accepted only
+ * as a last resort so a valid offer is never dropped, but direct links win.
+ */
+function pickProductUrl(item: RawShoppingResult): string | null {
+  const candidates = [item.direct_link, item.product_link, item.link];
+  let googleFallback: string | null = null;
+
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string") continue;
+    const normalized = normalizeHttpUrl(candidate);
+    if (!normalized) continue;
+    let parsed: URL;
+    try {
+      parsed = new URL(normalized);
+    } catch {
+      continue;
+    }
+    const href = parsed.toString();
+    if (/google\./i.test(parsed.hostname) || /^\/shopping/i.test(parsed.pathname)) {
+      googleFallback ??= href;
+      continue;
+    }
+    return href;
+  }
+
+  return googleFallback;
+}
+
 function parseShoppingResults(
   results: RawShoppingResult[],
   query: string,
@@ -345,21 +409,14 @@ function parseShoppingResults(
   let imageUrl: string | null = null;
   const seen = new Set<string>();
 
-  for (const item of results) {
+  for (const item of scopeToProductGroup(results)) {
     if (!item || typeof item !== "object") continue;
 
     const basePriceAed = extractPrice(item);
     if (basePriceAed === null) continue;
 
-    const rawUrl = (item.link || item.product_link || item.direct_link || "").trim();
-    if (!/^https?:\/\//i.test(rawUrl)) continue;
-
-    let url: string;
-    try {
-      url = new URL(rawUrl).toString();
-    } catch {
-      continue;
-    }
+    const url = pickProductUrl(item);
+    if (!url) continue;
 
     const retailerName =
       (typeof item.source === "string" && item.source.trim()) ||
@@ -503,10 +560,15 @@ function mapOfferRow(row: OfferRow, product: Product): OfferWithStore {
   const retailerName = row.retailer_name;
   const basePriceAed = round2(toNumber(row.base_price_aed));
   const shippingAed = round2(toNumber(row.shipping_aed));
-  const productUrl = row.product_url;
+  const rawProductUrl = typeof row.product_url === "string" ? row.product_url.trim() : "";
+  const wrappedUrl = wrapAffiliateUrl(rawProductUrl, retailerName);
   const trustpilotSearchUrl =
     row.trustpilot_search_url || buildTrustpilotSearchUrl(retailerName);
-  const store = resolveStore(retailerName, productUrl);
+  const store = resolveStore(retailerName, rawProductUrl);
+  const isSearchLink = !wrappedUrl;
+  const affiliateUrl =
+    wrappedUrl ||
+    buildRetailerSearchUrl(retailerName, product.name, store.website).href;
 
   return {
     id: row.id,
@@ -520,7 +582,8 @@ function mapOfferRow(row: OfferRow, product: Product): OfferWithStore {
     warrantyType: normalizeWarranty(row.warranty_type),
     inStock: row.in_stock !== false,
     lastVerifiedAt: row.fetched_at,
-    affiliateUrl: wrapAffiliateUrl(productUrl, retailerName),
+    affiliateUrl,
+    isSearchLink,
     isLive: true,
     store,
     shopTrust: buildLiveTrust(store, retailerName, trustpilotSearchUrl),
@@ -535,6 +598,11 @@ function mapParsedOfferToView(
   const store = resolveStore(parsed.retailerName, parsed.productUrl);
   const trustpilotSearchUrl =
     parsed.trustpilotSearchUrl || buildTrustpilotSearchUrl(parsed.retailerName);
+  const wrappedUrl = wrapAffiliateUrl(parsed.productUrl, parsed.retailerName);
+  const isSearchLink = !wrappedUrl;
+  const affiliateUrl =
+    wrappedUrl ||
+    buildRetailerSearchUrl(parsed.retailerName, product.name, store.website).href;
   return {
     id: `live-${product.slug}-${index}`,
     productSlug: product.slug,
@@ -547,7 +615,8 @@ function mapParsedOfferToView(
     warrantyType: "Check Retailer",
     inStock: true,
     lastVerifiedAt: new Date().toISOString(),
-    affiliateUrl: wrapAffiliateUrl(parsed.productUrl, parsed.retailerName),
+    affiliateUrl,
+    isSearchLink,
     isLive: true,
     store,
     shopTrust: buildLiveTrust(store, parsed.retailerName, trustpilotSearchUrl),
@@ -731,10 +800,13 @@ export function buildFallbackResponse(
   queryNormalized: string,
   message: string,
 ): CompareResponse {
-  const match = searchProductViews(query)[0] ?? productViews[0];
-  const exact = searchProductViews(query)[0];
+  // Only return a sample product on an exact slug/name match. Returning a
+  // loosely related model here would make /product/[slug] show a different
+  // product than the URL the visitor clicked.
+  const querySlug = slugifyQuery(query);
+  const exact = productViews.find((product) => product.slug === querySlug);
 
-  if (!exact || !match) {
+  if (!exact) {
     return {
       source: "fallback",
       isFallback: true,
@@ -747,7 +819,7 @@ export function buildFallbackResponse(
     };
   }
 
-  const { offers, ...product } = match;
+  const { offers, ...product } = exact;
   return {
     source: "fallback",
     isFallback: true,
