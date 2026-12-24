@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Star,
   Tag,
+  TrendingDown,
   Truck,
 } from "lucide-react";
 
@@ -49,10 +50,13 @@ import { liveProductSchema } from "@/lib/seo";
 import type {
   ComparisonMeta,
   ConditionFilter,
+  PriceChangeSummary,
+  PriceHistorySnapshot,
   SortKey,
   StoreScope,
 } from "@/types/pricely";
 import { cn } from "@/lib/utils";
+import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 
 const DEFAULT_META: ComparisonMeta = {
   source: "fallback",
@@ -63,9 +67,13 @@ const DEFAULT_META: ComparisonMeta = {
 export function ProductComparison({
   product,
   meta = DEFAULT_META,
+  history,
+  priceChange,
 }: {
   product: ProductWithOffers;
   meta?: ComparisonMeta;
+  history?: PriceHistorySnapshot[];
+  priceChange?: PriceChangeSummary | null;
 }) {
   const [sort, setSort] = useState<SortKey>("price");
   const [scope, setScope] = useState<StoreScope>("all");
@@ -281,7 +289,12 @@ export function ProductComparison({
         aria-label="Price history and target price alert"
         className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]"
       >
-        <PriceHistoryCard product={product} meta={meta} />
+        <PriceHistoryCard
+          product={product}
+          meta={meta}
+          history={history}
+          priceChange={priceChange}
+        />
         <TargetPriceAlert
           slug={product.slug}
           name={product.name}
@@ -301,7 +314,24 @@ export function ProductComparison({
                 : "Sorted by highest ShopTrust seller rating — out-of-stock offers always last."}
             </p>
           </div>
-          <LiveStatusBadge meta={meta} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {priceChange ? (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold",
+                  priceChange.direction === "dropped"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-amber-200 bg-amber-50 text-amber-700",
+                )}
+              >
+                <TrendingDown className="size-3" />
+                {priceChange.direction === "dropped"
+                  ? `Price dropped ${formatAED(Math.abs(priceChange.deltaAed))} since last check`
+                  : `Price rose ${formatAED(Math.abs(priceChange.deltaAed))} since last check`}
+              </span>
+            ) : null}
+            <LiveStatusBadge meta={meta} />
+          </div>
         </div>
 
         <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
@@ -687,7 +717,7 @@ export function ProductComparison({
                           onClick={() => setDealOffer(offer)}
                           disabled={!offer.inStock}
                           className={cn(
-                            "h-9 w-full gap-1.5 rounded-lg text-xs font-semibold",
+                            "h-auto min-h-9 w-full gap-1.5 whitespace-normal rounded-lg px-2 py-2 text-center text-xs font-semibold leading-tight",
                             offer.inStock
                               ? "bg-electric text-white hover:bg-electric-dark"
                               : "bg-slate-200 text-slate-500",
@@ -695,7 +725,14 @@ export function ProductComparison({
                         >
                           {offer.inStock ? (
                             <>
-                              View Deal <ArrowUpRight className="size-3.5" />
+                              {offer.isSearchLink
+                                ? `Search on ${offer.store.name}${
+                                    meta.isFallback || !offer.isLive
+                                      ? " (demo link)"
+                                      : ""
+                                  }`
+                                : "Go to Product Page"}{" "}
+                              <ArrowUpRight className="size-3.5 shrink-0" />
                             </>
                           ) : (
                             "Out of stock"
@@ -751,7 +788,7 @@ export function ProductComparison({
             only and never change the price order.{" "}
             {meta.isFallback
               ? "Sample data for demonstration."
-              : "Live prices come from Google Shopping (UAE) and are cached for up to 6 hours — confirm the final price on the retailer's page."}
+              : `Live prices come from Google Shopping (UAE) and are cached for up to ${PRICE_CACHE_TTL_HOURS} hours — confirm the final price on the retailer's page.`}
           </p>
         </div>
       </section>

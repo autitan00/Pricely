@@ -5,6 +5,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
 import { Button } from "@/components/ui/button";
 import { createMetadata } from "@/lib/seo";
+import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 
 export const metadata: Metadata = createMetadata({
   title: "About Pricely — How we rank UAE electronics offers",
@@ -40,7 +41,7 @@ export default function AboutPage() {
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
-            <span>Cache: results are reused for up to 6 hours to keep prices stable and fast.</span>
+            <span>Cache: results are reused for up to {PRICE_CACHE_TTL_HOURS} hours to keep prices stable and fast.</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
@@ -52,7 +53,7 @@ export default function AboutPage() {
       <InfoSection title="What “live UAE prices” means">
         <p>
           When you search or open a product, Pricely checks its cache for that query. If the
-          cached result is older than six hours — or missing — the price engine requests UAE
+          cached result is older than {PRICE_CACHE_TTL_HOURS} hours — or missing — the price engine requests UAE
           shopping results and normalises retailer name, price, shipping, condition and
           product URL into a comparable offer list.
         </p>

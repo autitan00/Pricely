@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 import {
   formatAED,
   offerVerificationLabel,
@@ -174,7 +175,7 @@ export function DealDialog({
               {offer.isLive ? (
                 <>
                   This price was fetched live from Google Shopping (UAE) and is cached for
-                  up to 6 hours. The retailer&apos;s price, stock and delivery fee may have
+                  up to {PRICE_CACHE_TTL_HOURS} hours. The retailer&apos;s price, stock and delivery fee may have
                   changed since — confirm the total on {store.name} before paying. No
                   affiliate tracking is active yet.
                 </>
@@ -199,7 +200,7 @@ export function DealDialog({
           </div>
         </div>
 
-        <DialogFooter className="min-w-0 border-t border-line bg-mist/50 px-6 py-4 sm:justify-between">
+        <DialogFooter className="min-w-0 gap-3 border-t border-line bg-mist/50 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <Button
             variant="ghost"
             className="text-slate-600 hover:bg-white hover:text-navy"
@@ -208,7 +209,7 @@ export function DealDialog({
             Stay on Pricely
           </Button>
           {offer.inStock && destination.href ? (
-            <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:max-w-[15rem]">
               <Button
                 type="button"
                 variant="outline"

@@ -6,12 +6,19 @@ import {
   wrapAffiliateUrl,
 } from "@/lib/affiliates/wrapLink";
 import { mockStores, productViews, storeMap } from "@/lib/mock-data";
+import {
+  PRICE_CACHE_TTL_HOURS,
+  PRICE_CACHE_TTL_MS,
+} from "@/lib/price-config";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   Category,
   CompareResponse,
   Condition,
+  OfferLinkType,
   OfferWithStore,
+  PriceChangeSummary,
+  PriceHistorySnapshot,
   Product,
   ProductIcon,
   ShopTrustRecord,
@@ -24,16 +31,19 @@ import type {
  * Automated live UAE price engine.
  *
  *   1. Look up the normalized query in Supabase (`products` + `offers`).
- *      Results younger than 6 hours are returned immediately as `cache`.
- *   2. Otherwise fetch live UAE Google Shopping results (gl=ae, hl=en) via
- *      SerpApi, parse retailer / price / delivery / condition / URL, upsert
- *      the product, replace its offers and return them as `live`.
- *   3. Any missing configuration, upstream error or empty result set falls
+ *      Results younger than `PRICE_CACHE_TTL_HOURS` (default 12) are returned
+ *      immediately as `cache`; older rows are refreshed on demand.
+ *   2. Fetch the exact product via a two-step SerpApi pipeline:
+ *        google_shopping → select the closest match carrying an
+ *        `immersive_product_page_token` → google_immersive_product
+ *        (`more_stores=true`) for that exact product's UAE store offers.
+ *      Every store offer keeps name / base price / shipping / total / link from
+ *      the same store object, and only direct merchant product URLs are kept.
+ *   3. Persist the product, replace its offers, record a `price_history`
+ *      snapshot and return the result as `live`.
+ *   4. Any missing configuration, upstream error or empty result set falls
  *      back to the bundled sample catalogue with `isFallback: true`.
  */
-
-export const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-export const CACHE_TTL_HOURS = 6;
 
 const SERPAPI_ENDPOINT = "https://serpapi.com/search.json";
 
@@ -280,6 +290,33 @@ interface RawShoppingResult {
   immersive_product_page_token?: string;
 }
 
+interface RawImmersiveStore {
+  name?: string;
+  link?: string;
+  price?: string;
+  extracted_price?: number | string;
+  shipping?: string;
+  shipping_extracted?: number | string;
+  extracted_total?: number | string;
+}
+
+interface RawImmersiveProductResults {
+  title?: string;
+  image?: string;
+  thumbnail?: string;
+  stores?: RawImmersiveStore[];
+}
+
+interface SerpApiSearchPayload {
+  error?: string;
+  shopping_results?: RawShoppingResult[];
+}
+
+interface SerpApiImmersivePayload {
+  error?: string;
+  product_results?: RawImmersiveProductResults;
+}
+
 export interface ParsedLiveOffer {
   retailerName: string;
   basePriceAed: number;
@@ -287,6 +324,7 @@ export interface ParsedLiveOffer {
   totalPriceAed: number;
   condition: Condition;
   productUrl: string;
+  linkType: OfferLinkType;
   trustpilotSearchUrl: string;
 }
 
@@ -294,9 +332,11 @@ export interface ParsedLiveResult {
   title: string;
   imageUrl: string | null;
   offers: ParsedLiveOffer[];
+  /** Token used to fetch the exact product's stores, when one was available. */
+  productToken: string | null;
 }
 
-function extractPrice(item: RawShoppingResult): number | null {
+function extractPrice(item: { extracted_price?: number | string; price?: string }): number | null {
   const extracted = toNumber(item.extracted_price);
   if (extracted > 0) return round2(extracted);
 
@@ -338,6 +378,31 @@ function hostnameFallback(url: string): string {
   }
 }
 
+function isGoogleHost(hostname: string): boolean {
+  return (
+    /(^|\.)google\.[a-z.]+$/i.test(hostname) ||
+    /(^|\.)googleusercontent\.com$/i.test(hostname)
+  );
+}
+
+/**
+ * Accept only an HTTPS merchant product URL. Google Shopping redirect pages
+ * are rejected so a live offer never points at a portal search page.
+ */
+function toDirectMerchantUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = normalizeHttpUrl(value);
+  if (!normalized) return null;
+  try {
+    const parsed = new URL(normalized);
+    if (isGoogleHost(parsed.hostname)) return null;
+    if (/^\/shopping/i.test(parsed.pathname)) return null;
+    return normalized;
+  } catch {
+    return null;
+  }
+}
+
 function productGroupToken(item: RawShoppingResult): string {
   const token = item.immersive_product_page_token;
   if (typeof token === "string" && token.trim()) return token.trim();
@@ -371,33 +436,64 @@ function scopeToProductGroup(results: RawShoppingResult[]): RawShoppingResult[] 
   return results;
 }
 
-/**
- * Prefer a direct merchant URL. Google Shopping redirect links are accepted only
- * as a last resort so a valid offer is never dropped, but direct links win.
- */
-function pickProductUrl(item: RawShoppingResult): string | null {
-  const candidates = [item.direct_link, item.product_link, item.link];
-  let googleFallback: string | null = null;
+function tokenize(value: string): string[] {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter((token) => token.length > 1 || /^\d+$/.test(token));
+}
 
-  for (const candidate of candidates) {
-    if (typeof candidate !== "string") continue;
-    const normalized = normalizeHttpUrl(candidate);
-    if (!normalized) continue;
-    let parsed: URL;
-    try {
-      parsed = new URL(normalized);
-    } catch {
-      continue;
-    }
-    const href = parsed.toString();
-    if (/google\./i.test(parsed.hostname) || /^\/shopping/i.test(parsed.pathname)) {
-      googleFallback ??= href;
-      continue;
-    }
-    return href;
+/** Rank shopping results by title/query token overlap. */
+function titleMatchScore(title: string, query: string): number {
+  const queryLower = query.trim().toLowerCase();
+  const titleLower = title.trim().toLowerCase();
+  if (!titleLower) return 0;
+
+  let score = 0;
+  if (titleLower === queryLower) score += 20;
+  if (titleLower.includes(queryLower)) score += 8;
+
+  const titleTokens = new Set(tokenize(titleLower));
+  for (const token of tokenize(queryLower)) {
+    if (titleTokens.has(token)) score += 2;
   }
+  return score;
+}
 
-  return googleFallback;
+/**
+ * Pick the closest matching shopping result. Token-bearing results are
+ * preferred because they allow the exact-product immersive lookup.
+ */
+export function selectClosestShoppingResult(
+  results: RawShoppingResult[],
+  query: string,
+): { result: RawShoppingResult; token: string | null; score: number } | null {
+  if (!Array.isArray(results) || results.length === 0) return null;
+
+  const candidates = results
+    .map((result, index) => {
+      const title = typeof result.title === "string" ? result.title : "";
+      const token = productGroupToken(result) || null;
+      return { result, token, index, score: titleMatchScore(title, query) };
+    })
+    .sort((a, b) => {
+      if (Boolean(b.token) !== Boolean(a.token)) return b.token ? 1 : -1;
+      return b.score - a.score || a.index - b.index;
+    });
+
+  const best = candidates[0];
+  if (!best) return null;
+  return { result: best.result, token: best.token, score: best.score };
+}
+
+function pickDirectShoppingUrl(item: RawShoppingResult): string | null {
+  const candidates = [item.direct_link, item.link, item.product_link];
+  for (const candidate of candidates) {
+    const url = toDirectMerchantUrl(candidate);
+    if (url) return url;
+  }
+  return null;
 }
 
 function parseShoppingResults(
@@ -415,7 +511,7 @@ function parseShoppingResults(
     const basePriceAed = extractPrice(item);
     if (basePriceAed === null) continue;
 
-    const url = pickProductUrl(item);
+    const url = pickDirectShoppingUrl(item);
     if (!url) continue;
 
     const retailerName =
@@ -424,10 +520,11 @@ function parseShoppingResults(
     if (!retailerName) continue;
 
     const shippingAed = extractShipping(item.delivery);
+    const totalPriceAed = round2(basePriceAed + shippingAed);
     const condition = normalizeCondition(
       item.second_hand_condition ?? item.condition,
     );
-    const key = `${retailerName.toLowerCase()}|${Math.round(basePriceAed * 100)}|${url}`;
+    const key = `${retailerName.toLowerCase()}|${Math.round(totalPriceAed * 100)}|${url}`;
     if (seen.has(key)) continue;
     seen.add(key);
 
@@ -445,9 +542,10 @@ function parseShoppingResults(
       retailerName,
       basePriceAed,
       shippingAed,
-      totalPriceAed: round2(basePriceAed + shippingAed),
+      totalPriceAed,
       condition,
       productUrl: url,
+      linkType: "direct_product",
       trustpilotSearchUrl: buildTrustpilotSearchUrl(retailerName),
     });
   }
@@ -458,23 +556,101 @@ function parseShoppingResults(
     title: (title || humanizeQuery(query)).slice(0, 160),
     imageUrl,
     offers,
+    productToken: null,
   };
 }
 
-export async function fetchLiveUaePrices(
+/**
+ * Map `product_results.stores[]` from google_immersive_product. Every field is
+ * read from the same store object so name, price, shipping, total and link can
+ * never cross over between retailers.
+ */
+export function parseImmersiveProduct(
+  payload: SerpApiImmersivePayload,
   query: string,
-): Promise<ParsedLiveResult> {
-  const apiKey = process.env.SERPAPI_API_KEY;
-  if (!apiKey) {
-    throw new Error("SERPAPI_API_KEY is not configured");
+): ParsedLiveResult {
+  const product = payload.product_results ?? {};
+  const stores = Array.isArray(product.stores) ? product.stores : [];
+
+  const offers: ParsedLiveOffer[] = [];
+  const seen = new Set<string>();
+
+  for (const store of stores) {
+    if (!store || typeof store !== "object") continue;
+
+    const retailerName =
+      typeof store.name === "string" && store.name.trim()
+        ? store.name.trim()
+        : "";
+    if (!retailerName) continue;
+
+    const url = toDirectMerchantUrl(store.link);
+    if (!url) continue;
+
+    const basePriceAed = extractPrice(store);
+    if (basePriceAed === null) continue;
+
+    let shippingAed = 0;
+    const rawShipping = store.shipping_extracted;
+    if (
+      rawShipping !== undefined &&
+      rawShipping !== null &&
+      String(rawShipping).trim() !== ""
+    ) {
+      shippingAed = Math.max(0, round2(toNumber(rawShipping)));
+    } else if (typeof store.shipping === "string") {
+      shippingAed = extractShipping(store.shipping);
+    }
+
+    const rawTotal = toNumber(store.extracted_total);
+    const computedTotal = round2(basePriceAed + shippingAed);
+    const totalPriceAed =
+      rawTotal > 0 && rawTotal >= basePriceAed ? round2(rawTotal) : computedTotal;
+
+    const key = `${retailerName.toLowerCase()}|${Math.round(totalPriceAed * 100)}|${url}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    offers.push({
+      retailerName,
+      basePriceAed,
+      shippingAed,
+      totalPriceAed,
+      condition: "New",
+      productUrl: url,
+      linkType: "direct_product",
+      trustpilotSearchUrl: buildTrustpilotSearchUrl(retailerName),
+    });
   }
 
+  offers.sort((a, b) => a.totalPriceAed - b.totalPriceAed);
+
+  const imageCandidate =
+    (typeof product.image === "string" && product.image) ||
+    (typeof product.thumbnail === "string" && product.thumbnail) ||
+    null;
+
+  return {
+    title: (
+      (typeof product.title === "string" && product.title.trim()) ||
+      humanizeQuery(query)
+    ).slice(0, 160),
+    imageUrl:
+      imageCandidate && /^https?:\/\//i.test(imageCandidate)
+        ? imageCandidate
+        : null,
+    offers,
+    productToken: null,
+  };
+}
+
+async function fetchSerpApiJson<T extends { error?: string }>(
+  params: Record<string, string>,
+): Promise<T> {
   const url = new URL(SERPAPI_ENDPOINT);
-  url.searchParams.set("engine", "google_shopping");
-  url.searchParams.set("q", query);
-  url.searchParams.set("gl", "ae");
-  url.searchParams.set("hl", "en");
-  url.searchParams.set("api_key", apiKey);
+  for (const [key, value] of Object.entries(params)) {
+    url.searchParams.set(key, value);
+  }
 
   const response = await fetch(url, {
     cache: "no-store",
@@ -486,19 +662,69 @@ export async function fetchLiveUaePrices(
     throw new Error(`SerpApi responded with HTTP ${response.status}`);
   }
 
-  const payload = (await response.json()) as {
-    error?: string;
-    shopping_results?: RawShoppingResult[];
-  };
-
+  const payload = (await response.json()) as T;
   if (payload.error) {
     throw new Error(`SerpApi error: ${payload.error}`);
   }
+  return payload;
+}
 
-  const results = Array.isArray(payload.shopping_results)
-    ? payload.shopping_results
+export async function fetchLiveUaePrices(
+  query: string,
+): Promise<ParsedLiveResult> {
+  const apiKey = process.env.SERPAPI_API_KEY;
+  if (!apiKey) {
+    throw new Error("SERPAPI_API_KEY is not configured");
+  }
+
+  /* Step 1 — Google Shopping search (UAE) -------------------------------- */
+  const searchPayload = await fetchSerpApiJson<SerpApiSearchPayload>({
+    engine: "google_shopping",
+    q: query,
+    gl: "ae",
+    hl: "en",
+    api_key: apiKey,
+  });
+
+  const results = Array.isArray(searchPayload.shopping_results)
+    ? searchPayload.shopping_results
     : [];
 
+  const closest = selectClosestShoppingResult(results, query);
+  if (!closest) {
+    return {
+      title: humanizeQuery(query),
+      imageUrl: null,
+      offers: [],
+      productToken: null,
+    };
+  }
+
+  /* Step 2 — exact product across UAE stores ------------------------------ */
+  if (closest.token) {
+    const immersivePayload = await fetchSerpApiJson<SerpApiImmersivePayload>({
+      engine: "google_immersive_product",
+      page_token: closest.token,
+      more_stores: "true",
+      gl: "ae",
+      hl: "en",
+      api_key: apiKey,
+    });
+
+    const parsed = parseImmersiveProduct(immersivePayload, query);
+    return {
+      ...parsed,
+      title:
+        parsed.title === humanizeQuery(query) &&
+        typeof closest.result.title === "string" &&
+        closest.result.title.trim()
+          ? closest.result.title.trim().slice(0, 160)
+          : parsed.title,
+      productToken: closest.token,
+    };
+  }
+
+  /* Single-step fallback only when no immersive token exists ------------- */
   return parseShoppingResults(results, query);
 }
 
@@ -530,6 +756,7 @@ interface OfferRow {
   in_stock: boolean;
   product_url: string;
   trustpilot_search_url: string;
+  link_type?: string | null;
   fetched_at: string;
 }
 
@@ -560,12 +787,18 @@ function mapOfferRow(row: OfferRow, product: Product): OfferWithStore {
   const retailerName = row.retailer_name;
   const basePriceAed = round2(toNumber(row.base_price_aed));
   const shippingAed = round2(toNumber(row.shipping_aed));
+  const rawTotal = round2(toNumber(row.total_price_aed));
+  const totalPriceAed = rawTotal > 0 ? rawTotal : round2(basePriceAed + shippingAed);
   const rawProductUrl = typeof row.product_url === "string" ? row.product_url.trim() : "";
   const wrappedUrl = wrapAffiliateUrl(rawProductUrl, retailerName);
   const trustpilotSearchUrl =
     row.trustpilot_search_url || buildTrustpilotSearchUrl(retailerName);
   const store = resolveStore(retailerName, rawProductUrl);
-  const isSearchLink = !wrappedUrl;
+  const linkType: OfferLinkType =
+    row.link_type !== "search_fallback" && wrappedUrl
+      ? "direct_product"
+      : "search_fallback";
+  const isSearchLink = linkType !== "direct_product";
   const affiliateUrl =
     wrappedUrl ||
     buildRetailerSearchUrl(retailerName, product.name, store.website).href;
@@ -578,12 +811,14 @@ function mapOfferRow(row: OfferRow, product: Product): OfferWithStore {
     condition: normalizeCondition(row.condition),
     basePriceAed,
     shippingAed,
+    totalPriceAed,
     vatIncluded: true,
     warrantyType: normalizeWarranty(row.warranty_type),
     inStock: row.in_stock !== false,
     lastVerifiedAt: row.fetched_at,
     affiliateUrl,
     isSearchLink,
+    linkType,
     isLive: true,
     store,
     shopTrust: buildLiveTrust(store, retailerName, trustpilotSearchUrl),
@@ -599,7 +834,11 @@ function mapParsedOfferToView(
   const trustpilotSearchUrl =
     parsed.trustpilotSearchUrl || buildTrustpilotSearchUrl(parsed.retailerName);
   const wrappedUrl = wrapAffiliateUrl(parsed.productUrl, parsed.retailerName);
-  const isSearchLink = !wrappedUrl;
+  const linkType: OfferLinkType =
+    parsed.linkType === "direct_product" && wrappedUrl
+      ? "direct_product"
+      : "search_fallback";
+  const isSearchLink = linkType !== "direct_product";
   const affiliateUrl =
     wrappedUrl ||
     buildRetailerSearchUrl(parsed.retailerName, product.name, store.website).href;
@@ -611,12 +850,14 @@ function mapParsedOfferToView(
     condition: parsed.condition,
     basePriceAed: parsed.basePriceAed,
     shippingAed: parsed.shippingAed,
+    totalPriceAed: parsed.totalPriceAed,
     vatIncluded: true,
     warrantyType: "Check Retailer",
     inStock: true,
     lastVerifiedAt: new Date().toISOString(),
     affiliateUrl,
     isSearchLink,
+    linkType,
     isLive: true,
     store,
     shopTrust: buildLiveTrust(store, parsed.retailerName, trustpilotSearchUrl),
@@ -648,7 +889,7 @@ function liveMemoryCache(): Map<string, MemoryCacheEntry> {
 function readMemoryCache(queryNormalized: string): MemoryCacheEntry | null {
   const entry = liveMemoryCache().get(queryNormalized);
   if (!entry) return null;
-  if (Date.now() - entry.storedAt > CACHE_TTL_MS) {
+  if (Date.now() - entry.storedAt > PRICE_CACHE_TTL_MS) {
     liveMemoryCache().delete(queryNormalized);
     return null;
   }
@@ -668,11 +909,70 @@ function writeMemoryCache(queryNormalized: string, entry: MemoryCacheEntry) {
 /*  Supabase cache read/write                                                 */
 /* -------------------------------------------------------------------------- */
 
+interface PriceHistoryRow {
+  lowest_total_aed: number | string;
+  lowest_retailer: string;
+  offer_count: number | string;
+  recorded_at: string;
+}
+
+function mapPriceHistoryRow(row: PriceHistoryRow): PriceHistorySnapshot {
+  return {
+    recordedAt: row.recorded_at,
+    lowestTotalAed: round2(toNumber(row.lowest_total_aed)),
+    lowestRetailer: row.lowest_retailer ?? "Retailer",
+    offerCount: Math.max(0, Math.trunc(toNumber(row.offer_count))),
+  };
+}
+
+/** Real recorded snapshots, oldest first (capped for the chart). */
+export async function readPriceHistory(
+  supabase: SupabaseClient,
+  productId: string,
+  limit = 30,
+): Promise<PriceHistorySnapshot[]> {
+  try {
+    const { data, error } = await supabase
+      .from("price_history")
+      .select("lowest_total_aed, lowest_retailer, offer_count, recorded_at")
+      .eq("product_id", productId)
+      .order("recorded_at", { ascending: false })
+      .limit(limit);
+
+    if (error || !data) return [];
+    return (data as PriceHistoryRow[]).reverse().map(mapPriceHistoryRow);
+  } catch {
+    return [];
+  }
+}
+
+/** Compare the two most recent real snapshots. */
+export function computePriceChange(
+  history: PriceHistorySnapshot[],
+): PriceChangeSummary | null {
+  if (history.length < 2) return null;
+  const previous = history[history.length - 2];
+  const latest = history[history.length - 1];
+  const delta = round2(latest.lowestTotalAed - previous.lowestTotalAed);
+  if (Math.abs(delta) < 0.01) return null;
+  return {
+    previousLowestAed: previous.lowestTotalAed,
+    currentLowestAed: latest.lowestTotalAed,
+    deltaAed: delta,
+    direction: delta < 0 ? "dropped" : "rose",
+    previousRecordedAt: previous.recordedAt,
+    currentRecordedAt: latest.recordedAt,
+    retailer: latest.lowestRetailer,
+  };
+}
+
 interface CachedResult {
   product: Product;
   offers: OfferWithStore[];
   fetchedAt: string;
   fresh: boolean;
+  history: PriceHistorySnapshot[];
+  priceChange: PriceChangeSummary | null;
 }
 
 async function readSupabaseCache(
@@ -690,7 +990,6 @@ async function readSupabaseCache(
 
   const fetchedMs = new Date(row.last_fetched_at).getTime();
   if (!Number.isFinite(fetchedMs)) return null;
-  if (Date.now() - fetchedMs > CACHE_TTL_MS) return null;
 
   const { data: offerRows, error: offersError } = await supabase
     .from("offers")
@@ -703,22 +1002,42 @@ async function readSupabaseCache(
   const product = mapProductRow(row);
   const offers = (offerRows as OfferRow[])
     .map((offerRow) => mapOfferRow(offerRow, product))
-    .sort((a, b) => a.basePriceAed + a.shippingAed - (b.basePriceAed + b.shippingAed));
+    .sort(
+      (a, b) =>
+        (a.totalPriceAed ?? a.basePriceAed + a.shippingAed) -
+        (b.totalPriceAed ?? b.basePriceAed + b.shippingAed),
+    );
+  const history = await readPriceHistory(supabase, row.id);
 
   return {
     product,
     offers,
     fetchedAt: row.last_fetched_at,
-    fresh: true,
+    fresh: Date.now() - fetchedMs <= PRICE_CACHE_TTL_MS,
+    history,
+    priceChange: computePriceChange(history),
   };
 }
 
+interface PersistedLiveResult {
+  product: Product;
+  offers: OfferWithStore[];
+  fetchedAt: string;
+  history: PriceHistorySnapshot[];
+  priceChange: PriceChangeSummary | null;
+}
+
+/**
+ * Persist a fresh live fetch: replace offers, stamp `last_fetched_at` and
+ * append a real `price_history` snapshot. Missing `price_history` tables are
+ * tolerated so the price engine keeps working before the migration is applied.
+ */
 async function persistLiveResult(
   supabase: SupabaseClient,
   queryNormalized: string,
   parsed: ParsedLiveResult,
   fallbackProduct: Product,
-): Promise<{ product: Product; offers: OfferWithStore[]; fetchedAt: string } | null> {
+): Promise<PersistedLiveResult | null> {
   const nowIso = new Date().toISOString();
   const slug = slugifyQuery(queryNormalized);
   const category = inferCategory(`${parsed.title} ${queryNormalized}`);
@@ -747,6 +1066,19 @@ async function persistLiveResult(
 
   const productRow = productRowData as ProductRow;
 
+  const lowest = parsed.offers.reduce<ParsedLiveOffer | null>((best, offer) => {
+    if (!best) return offer;
+    return offer.totalPriceAed < best.totalPriceAed ? offer : best;
+  }, null);
+
+  const { data: previousHistoryRow } = await supabase
+    .from("price_history")
+    .select("lowest_total_aed, lowest_retailer, recorded_at")
+    .eq("product_id", productRow.id)
+    .order("recorded_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const { error: deleteError } = await supabase
     .from("offers")
     .delete()
@@ -766,6 +1098,7 @@ async function persistLiveResult(
     in_stock: true,
     product_url: offer.productUrl,
     trustpilot_search_url: offer.trustpilotSearchUrl,
+    link_type: offer.linkType,
     fetched_at: nowIso,
   }));
 
@@ -779,16 +1112,161 @@ async function persistLiveResult(
     return null;
   }
 
+  if (lowest) {
+    const { error: historyError } = await supabase.from("price_history").insert({
+      product_id: productRow.id,
+      lowest_total_aed: lowest.totalPriceAed,
+      lowest_retailer: lowest.retailerName,
+      offer_count: parsed.offers.length,
+      recorded_at: nowIso,
+    });
+    if (historyError) {
+      console.error("[compare] failed to record price history", historyError.message);
+    }
+  }
+
   const product = mapProductRow(productRow);
   const offers = (insertedRows as OfferRow[])
     .map((offerRow) => mapOfferRow(offerRow, product))
-    .sort((a, b) => a.basePriceAed + a.shippingAed - (b.basePriceAed + b.shippingAed));
+    .sort(
+      (a, b) =>
+        (a.totalPriceAed ?? a.basePriceAed + a.shippingAed) -
+        (b.totalPriceAed ?? b.basePriceAed + b.shippingAed),
+    );
+
+  let history = await readPriceHistory(supabase, productRow.id);
+  if (history.length === 0 && lowest) {
+    history = [
+      {
+        recordedAt: nowIso,
+        lowestTotalAed: lowest.totalPriceAed,
+        lowestRetailer: lowest.retailerName,
+        offerCount: parsed.offers.length,
+      },
+    ];
+  }
+
+  let priceChange = computePriceChange(history);
+  if (!priceChange && previousHistoryRow && lowest) {
+    const previousSnapshot = mapPriceHistoryRow(
+      previousHistoryRow as PriceHistoryRow,
+    );
+    const delta = round2(lowest.totalPriceAed - previousSnapshot.lowestTotalAed);
+    if (Math.abs(delta) >= 0.01) {
+      priceChange = {
+        previousLowestAed: previousSnapshot.lowestTotalAed,
+        currentLowestAed: lowest.totalPriceAed,
+        deltaAed: delta,
+        direction: delta < 0 ? "dropped" : "rose",
+        previousRecordedAt: previousSnapshot.recordedAt,
+        currentRecordedAt: nowIso,
+        retailer: lowest.retailerName,
+      };
+    }
+  }
 
   return {
     product: product ?? fallbackProduct,
     offers,
     fetchedAt: productRow.last_fetched_at || nowIso,
+    history,
+    priceChange,
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  scheduled refresh                                                         */
+/* -------------------------------------------------------------------------- */
+
+export interface ProductRefreshChange {
+  productId: string;
+  slug: string;
+  title: string;
+  previousLowestAed: number;
+  currentLowestAed: number;
+  deltaAed: number;
+  direction: "dropped" | "rose";
+  retailer: string;
+  recordedAt: string;
+}
+
+export interface RefreshSummary {
+  refreshed: number;
+  unchanged: number;
+  failed: number;
+  changes: ProductRefreshChange[];
+}
+
+/**
+ * Refresh the oldest stale tracked products. Used by the secured cron route.
+ * The caller supplies the Supabase service-role client and the batch size.
+ */
+export async function refreshStaleProducts(
+  supabase: SupabaseClient,
+  limit = 2,
+): Promise<RefreshSummary> {
+  const batchSize = Math.min(3, Math.max(1, Math.trunc(limit) || 2));
+  const cutoff = new Date(Date.now() - PRICE_CACHE_TTL_MS).toISOString();
+
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .lt("last_fetched_at", cutoff)
+    .order("last_fetched_at", { ascending: true })
+    .limit(batchSize);
+
+  if (error) {
+    throw new Error(`Could not load stale products: ${error.message}`);
+  }
+
+  const rows = (data ?? []) as ProductRow[];
+  let refreshed = 0;
+  let unchanged = 0;
+  let failed = 0;
+  const changes: ProductRefreshChange[] = [];
+
+  for (const row of rows) {
+    try {
+      const parsed = await fetchLiveUaePrices(
+        row.query_normalized || row.title,
+      );
+      if (parsed.offers.length === 0) {
+        throw new Error("No direct live offers returned");
+      }
+      const persisted = await persistLiveResult(
+        supabase,
+        row.query_normalized || row.title,
+        parsed,
+        mapProductRow(row),
+      );
+      if (!persisted) throw new Error("Could not persist live offers");
+
+      refreshed += 1;
+      if (persisted.priceChange) {
+        changes.push({
+          productId: row.id,
+          slug: row.slug,
+          title: row.title,
+          previousLowestAed: persisted.priceChange.previousLowestAed,
+          currentLowestAed: persisted.priceChange.currentLowestAed,
+          deltaAed: persisted.priceChange.deltaAed,
+          direction: persisted.priceChange.direction,
+          retailer: persisted.priceChange.retailer,
+          recordedAt: persisted.priceChange.currentRecordedAt,
+        });
+      } else {
+        unchanged += 1;
+      }
+    } catch (refreshError) {
+      failed += 1;
+      console.error(
+        `[cron] failed to refresh ${row.slug}`,
+        refreshError instanceof Error ? refreshError.message : refreshError,
+      );
+    }
+  }
+
+  return { refreshed, unchanged, failed, changes };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -816,6 +1294,8 @@ export function buildFallbackResponse(
       offers: [],
       fetchedAt: null,
       message,
+      history: [],
+      priceChange: null,
     };
   }
 
@@ -829,6 +1309,8 @@ export function buildFallbackResponse(
     offers,
     fetchedAt: null,
     message,
+    history: [],
+    priceChange: null,
   };
 }
 
@@ -850,17 +1332,20 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
       offers: [],
       fetchedAt: null,
       message: "Enter a product name or model number to compare UAE prices.",
+      history: [],
+      priceChange: null,
     };
   }
 
   const supabase = getSupabaseServerClient();
   const fallbackReasons: string[] = [];
+  let staleCache: CachedResult | null = null;
 
-  /* Step A — 6-hour cache ------------------------------------------------- */
+  /* Step A — configurable cache (auto-refreshes when stale) -------------- */
   if (supabase) {
     try {
       const cached = await readSupabaseCache(supabase, queryNormalized);
-      if (cached) {
+      if (cached?.fresh) {
         return {
           source: "cache",
           isFallback: false,
@@ -869,7 +1354,15 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
           product: cached.product,
           offers: cached.offers,
           fetchedAt: cached.fetchedAt,
+          history: cached.history,
+          priceChange: cached.priceChange,
         };
+      }
+      if (cached) {
+        staleCache = cached;
+        fallbackReasons.push(
+          `Cached prices are older than ${PRICE_CACHE_TTL_HOURS}h — refreshing live`,
+        );
       }
     } catch (error) {
       fallbackReasons.push(
@@ -887,6 +1380,8 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
         product: memory.product,
         offers: memory.offers,
         fetchedAt: memory.fetchedAt,
+        history: [],
+        priceChange: null,
       };
     }
     fallbackReasons.push(
@@ -894,9 +1389,28 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
     );
   }
 
+  /* Last-known cache is better than pretending live data disappeared. */
+  const staleCacheResponse = (reason: string): CompareResponse | null => {
+    if (!staleCache) return null;
+    return {
+      source: "cache",
+      isFallback: false,
+      query,
+      queryNormalized,
+      product: staleCache.product,
+      offers: staleCache.offers,
+      fetchedAt: staleCache.fetchedAt,
+      history: staleCache.history,
+      priceChange: staleCache.priceChange,
+      message: `${reason}. Showing the last successfully synced prices.`,
+    };
+  };
+
   /* Step B — live UAE fetch ---------------------------------------------- */
   if (!process.env.SERPAPI_API_KEY) {
     fallbackReasons.push("SERPAPI_API_KEY is not configured");
+    const stale = staleCacheResponse(fallbackReasons.join("; "));
+    if (stale) return stale;
     return buildFallbackResponse(
       query,
       queryNormalized,
@@ -911,6 +1425,8 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
     fallbackReasons.push(
       `Live UAE price fetch failed (${error instanceof Error ? error.message : "unknown error"})`,
     );
+    const stale = staleCacheResponse(fallbackReasons.join("; "));
+    if (stale) return stale;
     return buildFallbackResponse(
       query,
       queryNormalized,
@@ -920,6 +1436,8 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
 
   if (parsed.offers.length === 0) {
     fallbackReasons.push("No live UAE offers were returned");
+    const stale = staleCacheResponse(fallbackReasons.join("; "));
+    if (stale) return stale;
     return buildFallbackResponse(
       query,
       queryNormalized,
@@ -972,6 +1490,8 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
           product: persisted.product,
           offers: persisted.offers,
           fetchedAt: persisted.fetchedAt,
+          history: persisted.history,
+          priceChange: persisted.priceChange,
         };
       }
       fallbackReasons.push("Live results could not be cached in Supabase");
@@ -986,7 +1506,9 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
     mapParsedOfferToView(offer, draftProduct, index),
   );
   offers.sort(
-    (a, b) => a.basePriceAed + a.shippingAed - (b.basePriceAed + b.shippingAed),
+    (a, b) =>
+      (a.totalPriceAed ?? a.basePriceAed + a.shippingAed) -
+      (b.totalPriceAed ?? b.basePriceAed + b.shippingAed),
   );
 
   writeMemoryCache(queryNormalized, {
@@ -1004,5 +1526,7 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
     product: draftProduct,
     offers,
     fetchedAt,
+    history: [],
+    priceChange: null,
   };
 }

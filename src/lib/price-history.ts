@@ -83,6 +83,13 @@ export function buildIllustrativePriceHistory(
   return points;
 }
 
+/** Date label for a real recorded snapshot, in UAE time. */
+export function formatHistoryDate(iso: string): string {
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return "—";
+  return dayFormatter.format(date);
+}
+
 export function summarizeHistory(points: PriceHistoryPoint[]): PriceHistoryStats {
   if (points.length === 0) {
     return { low: 0, high: 0, average: 0, first: 0, change: 0, changePercent: 0 };

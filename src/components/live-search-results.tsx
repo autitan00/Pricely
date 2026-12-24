@@ -20,6 +20,7 @@ import {
   totalCost,
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 import type {
   CompareResponse,
   OfferWithStore,
@@ -83,7 +84,7 @@ function SearchResultsSkeleton({ query }: { query: string }) {
     <div className="mt-6">
       <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-electric-soft px-4 py-3 text-xs font-medium text-electric">
         <Loader2 className="size-3.5 animate-spin" />
-        Fetching live UAE prices for “{query}” — checking our 6-hour cache first…
+        Fetching live UAE prices for “{query}” — checking our {PRICE_CACHE_TTL_HOURS}-hour cache first…
       </div>
       <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (

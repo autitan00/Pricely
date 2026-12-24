@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { LiveSearchResults } from "@/components/live-search-results";
 import { SearchBar } from "@/components/search-bar";
 import { createMetadata } from "@/lib/seo";
+import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 
 export const metadata: Metadata = {
   ...createMetadata({
     title: "Compare prices",
     description:
-      "Search live UAE electronics prices from Google Shopping, cached for 6 hours and sorted by total landed cost with shipping included.",
+      `Search live UAE electronics prices from Google Shopping, cached for ${PRICE_CACHE_TTL_HOURS} hours and sorted by total landed cost with shipping included.`,
     path: "/search",
   }),
   robots: { index: false, follow: true },
@@ -39,7 +40,7 @@ export default async function SearchPage({
         </h1>
         <p className="mt-1.5 text-sm text-slate-500">
           {query
-            ? "Live UAE offers are fetched automatically and cached for 6 hours · every total includes shipping"
+            ? `Live UAE offers are fetched automatically and cached for ${PRICE_CACHE_TTL_HOURS} hours · every total includes shipping`
             : "Browse the sample catalogue or search any product to fetch live UAE prices · every total includes shipping"}
         </p>
         <div className="mt-4 max-w-2xl">

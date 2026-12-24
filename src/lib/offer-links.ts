@@ -29,9 +29,9 @@ export function resolveOfferDestination(
   if (!offer.isSearchLink && isValidHttpUrl(direct)) {
     return {
       href: direct,
-      label: `Go to ${offer.store.name}`,
+      label: "Go to Product Page",
       isSearch: false,
-      note: `Opens this offer on ${offer.store.name} in a new tab. Confirm the price and stock there before paying.`,
+      note: `Opens the exact product page on ${offer.store.name} in a new tab. Confirm the price and stock there before paying.`,
     };
   }
 
@@ -41,10 +41,12 @@ export function resolveOfferDestination(
     offer.store.website,
   );
 
+  const demo = offer.isLive ? "" : " (demo link)";
+
   if (search.via === "retailer") {
     return {
       href: search.href,
-      label: `Search on ${offer.store.name}`,
+      label: `Search on ${offer.store.name}${demo}`,
       isSearch: true,
       note: `Sample/search link: opens a ${offer.store.name} search for this exact product in a new tab.`,
     };
@@ -52,9 +54,9 @@ export function resolveOfferDestination(
 
   return {
     href: search.href,
-    label: `Search for ${offer.store.name} on Google`,
+    label: `Search for ${offer.store.name} on Google${demo}`,
     isSearch: true,
-    note: "This sample retailer has no direct listing, so this opens a safe Google Shopping search for the product.",
+    note: "This retailer has no direct listing, so this opens a safe Google Shopping search for the product.",
   };
 }
 

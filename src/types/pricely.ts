@@ -137,7 +137,17 @@ export interface Offer {
   isSearchLink?: boolean;
   /** True when the offer came from a live UAE price fetch. */
   isLive?: boolean;
+  /**
+   * `direct_product` only when `affiliateUrl` is the exact retailer product
+   * page. Search/results URLs and sample demo links are `search_fallback`.
+   */
+  linkType?: OfferLinkType;
+  /** Total landed price returned by the feed, when it differs from base+shipping. */
+  totalPriceAed?: number;
 }
+
+/** How an offer's outbound URL should be classified. */
+export type OfferLinkType = "direct_product" | "search_fallback";
 
 /** Offer joined with its store + ShopTrust record, as returned by a query. */
 export interface OfferWithStore extends Offer {
@@ -158,6 +168,25 @@ export type ConditionFilter = "all" | Condition;
 
 export type PriceSource = "cache" | "live" | "fallback";
 
+/** One recorded lowest-price snapshot from the `price_history` table. */
+export interface PriceHistorySnapshot {
+  recordedAt: string;
+  lowestTotalAed: number;
+  lowestRetailer: string;
+  offerCount: number;
+}
+
+/** Real change between the two latest recorded snapshots. */
+export interface PriceChangeSummary {
+  previousLowestAed: number;
+  currentLowestAed: number;
+  deltaAed: number;
+  direction: "dropped" | "rose";
+  previousRecordedAt: string;
+  currentRecordedAt: string;
+  retailer: string;
+}
+
 /** Response shape of `GET /api/compare?q=...`. */
 export interface CompareResponse {
   source: PriceSource;
@@ -170,6 +199,10 @@ export interface CompareResponse {
   fetchedAt: string | null;
   /** Human-readable reason when the live engine fell back to sample data. */
   message?: string;
+  /** Real recorded lowest-price snapshots (oldest first). Empty for demo data. */
+  history?: PriceHistorySnapshot[];
+  /** Change between the two latest recorded snapshots, when one exists. */
+  priceChange?: PriceChangeSummary | null;
 }
 
 /** Metadata passed to the comparison UI to describe price freshness. */

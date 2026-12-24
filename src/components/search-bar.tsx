@@ -14,6 +14,7 @@ import {
   trendingProducts,
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 import type { CompareResponse } from "@/types/pricely";
 
 type SearchBarProps = {
@@ -76,7 +77,7 @@ export function SearchBar({
   };
 
   /**
-   * Enter triggers a real live lookup through /api/compare (6-hour cached).
+   * Enter triggers a real live lookup through /api/compare (TTL cached).
    * The engine returns a live product slug, or a sample fallback product.
    */
   const submit = async () => {
@@ -256,7 +257,7 @@ export function SearchBar({
               ))}
               <p className="flex items-center gap-1.5 px-1 pb-1 pt-1.5 text-[11px] text-slate-500">
                 <Loader2 className="size-3 animate-spin text-electric" />
-                Checking our 6-hour cache and fetching live UAE offers…
+                Checking our {PRICE_CACHE_TTL_HOURS}-hour cache and fetching live UAE offers…
               </p>
             </div>
           ) : results.length > 0 ? (
@@ -297,7 +298,7 @@ export function SearchBar({
               <p className="text-sm font-medium text-navy">No sample match for “{query}”</p>
               <p className="mt-1 text-xs text-slate-500">
                 Press Enter to search live UAE prices — SerpApi Google Shopping results
-                are cached for 6 hours.
+                are cached for {PRICE_CACHE_TTL_HOURS} hours.
               </p>
               <Link
                 href={`/search?q=${encodeURIComponent(query)}`}

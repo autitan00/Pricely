@@ -7,11 +7,19 @@ import { SearchX } from "lucide-react";
 import { ComparisonSkeleton } from "@/components/comparison/comparison-skeleton";
 import { ProductComparison } from "@/components/comparison/product-comparison";
 import { Button } from "@/components/ui/button";
-import type { CompareResponse, ComparisonMeta, ProductWithOffers } from "@/types/pricely";
+import type {
+  CompareResponse,
+  ComparisonMeta,
+  PriceChangeSummary,
+  PriceHistorySnapshot,
+  ProductWithOffers,
+} from "@/types/pricely";
 
 type Loaded = {
   product: ProductWithOffers;
   meta: ComparisonMeta;
+  history?: PriceHistorySnapshot[];
+  priceChange?: PriceChangeSummary | null;
 };
 
 /**
@@ -41,6 +49,8 @@ export function ProductLiveShell({
       ? {
           product: initialProduct,
           meta: { source: "fallback", isFallback: true, fetchedAt: null, refreshing: true },
+          history: [],
+          priceChange: null,
         }
       : null,
   );
@@ -75,6 +85,8 @@ export function ProductLiveShell({
                   fetchedAt: null,
                   refreshing: false,
                 },
+                history: [],
+                priceChange: null,
               });
             } else {
               setState({
@@ -84,6 +96,8 @@ export function ProductLiveShell({
                   isFallback: true,
                   fetchedAt: data.fetchedAt ?? null,
                 },
+                history: [],
+                priceChange: null,
               });
             }
           } else {
@@ -95,12 +109,16 @@ export function ProductLiveShell({
                 fetchedAt: data.fetchedAt ?? null,
                 query,
               },
+              history: data.history ?? [],
+              priceChange: data.priceChange ?? null,
             });
           }
         } else if (initialProduct) {
           setState({
             product: initialProduct,
             meta: { source: "fallback", isFallback: true, fetchedAt: null },
+            history: [],
+            priceChange: null,
           });
         } else {
           setFailed(true);
@@ -111,6 +129,8 @@ export function ProductLiveShell({
           setState({
             product: initialProduct,
             meta: { source: "fallback", isFallback: true, fetchedAt: null },
+            history: [],
+            priceChange: null,
           });
         } else {
           setFailed(true);
@@ -165,5 +185,12 @@ export function ProductLiveShell({
     );
   }
 
-  return <ProductComparison product={state.product} meta={state.meta} />;
+  return (
+    <ProductComparison
+      product={state.product}
+      meta={state.meta}
+      history={state.history}
+      priceChange={state.priceChange}
+    />
+  );
 }

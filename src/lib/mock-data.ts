@@ -557,7 +557,8 @@ export const trendingProducts: ProductWithOffers[] = productViews.filter(
   (product) => product.trending,
 );
 
-export const totalCost = (offer: Offer) => offer.basePriceAed + offer.shippingAed;
+export const totalCost = (offer: Offer) =>
+  offer.totalPriceAed ?? offer.basePriceAed + offer.shippingAed;
 
 /** Cheapest offer, preferring in-stock offers. */
 export const lowestOffer = (product: ProductWithOffers): OfferWithStore => {

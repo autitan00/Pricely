@@ -20,17 +20,25 @@ import {
 } from "@/lib/mock-data";
 import {
   buildIllustrativePriceHistory,
+  formatHistoryDate,
   summarizeHistory,
   type PriceHistoryPoint,
 } from "@/lib/price-history";
-import type { ComparisonMeta } from "@/types/pricely";
+import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
+import type {
+  ComparisonMeta,
+  PriceChangeSummary,
+  PriceHistorySnapshot,
+} from "@/types/pricely";
 
 function HistoryTooltip({
   active,
   payload,
+  sample,
 }: {
   active?: boolean;
   payload?: Array<{ payload?: PriceHistoryPoint }>;
+  sample?: boolean;
 }) {
   if (!active || !payload?.length) return null;
   const point = payload[0]?.payload;
@@ -42,7 +50,9 @@ function HistoryTooltip({
       <p className="mt-0.5 font-semibold tabular-nums text-navy">
         {formatAED(point.price)}
       </p>
-      <p className="mt-0.5 text-[10px] text-slate-400">Illustrative sample</p>
+      <p className="mt-0.5 text-[10px] text-slate-400">
+        {sample ? "Illustrative sample" : "Recorded live snapshot"}
+      </p>
     </div>
   );
 }
@@ -50,24 +60,54 @@ function HistoryTooltip({
 export function PriceHistoryCard({
   product,
   meta,
+  history = [],
+  priceChange,
 }: {
   product: ProductWithOffers;
   meta: ComparisonMeta;
+  history?: PriceHistorySnapshot[];
+  priceChange?: PriceChangeSummary | null;
 }) {
   const currentLowest = lowestTotal(product);
   const isSample = meta.isFallback || !product.isLive;
+
+  const recordedPoints = useMemo<PriceHistoryPoint[]>(
+    () =>
+      history.map((snapshot) => ({
+        iso: snapshot.recordedAt,
+        label: formatHistoryDate(snapshot.recordedAt),
+        price: Math.round(snapshot.lowestTotalAed),
+      })),
+    [history],
+  );
+
+  const hasRecordedTrend = !isSample && recordedPoints.length >= 2;
+  const mode: "sample" | "real" | "empty" = isSample
+    ? "sample"
+    : hasRecordedTrend
+      ? "real"
+      : "empty";
+
   const points = useMemo(
     () =>
-      isSample
+      mode === "sample"
         ? buildIllustrativePriceHistory(product.slug, currentLowest)
-        : [],
-    [isSample, product.slug, currentLowest],
+        : mode === "real"
+          ? recordedPoints
+          : [],
+    [mode, product.slug, currentLowest, recordedPoints],
   );
   const stats = useMemo(() => summarizeHistory(points), [points]);
   const changeLabel =
     stats.change === 0
-      ? "Flat vs 30 days ago"
-      : `${stats.change < 0 ? "Down" : "Up"} ${formatAED(Math.abs(stats.change))} (${Math.abs(stats.changePercent).toFixed(1)}%) vs 30 days ago`;
+      ? mode === "real"
+        ? "Flat since first recorded price"
+        : "Flat vs 30 days ago"
+      : `${stats.change < 0 ? "Down" : "Up"} ${formatAED(
+          Math.abs(stats.change),
+        )} (${Math.abs(stats.changePercent).toFixed(1)}%) ${
+          mode === "real" ? "since first recorded price" : "vs 30 days ago"
+        }`;
 
   return (
     <section
@@ -81,27 +121,57 @@ export function PriceHistoryCard({
             Price History
           </p>
           <h2 className="mt-1 text-base font-semibold tracking-tight text-navy sm:text-lg">
-            30-day lowest total trend
+            {mode === "real"
+              ? "Recorded lowest total trend"
+              : "30-day lowest total trend"}
           </h2>
         </div>
-        {isSample ? (
+        {mode === "sample" ? (
           <Badge
             variant="outline"
             className="border-amber-200 bg-amber-50 text-[10px] font-semibold text-amber-800"
           >
             Illustrative sample trend
           </Badge>
-        ) : (
+        ) : mode === "real" ? (
           <Badge
             variant="outline"
             className="border-blue-100 bg-electric-soft text-[10px] font-semibold text-electric"
           >
-            Live UAE prices
+            {recordedPoints.length} recorded snapshots
+          </Badge>
+        ) : (
+          <Badge
+            variant="outline"
+            className="border-line bg-mist text-[10px] font-medium text-slate-500"
+          >
+            Tracking started
           </Badge>
         )}
       </div>
 
-      {isSample ? (
+      {mode === "empty" ? (
+        <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-mist/50 px-4 py-8 text-center">
+          <span className="grid size-11 place-items-center rounded-full bg-white text-electric ring-1 ring-line">
+            <LineChartIcon className="size-5" />
+          </span>
+          <p className="mt-3 max-w-md text-sm font-semibold leading-snug text-navy">
+            Price tracking starts from your first search — no historical data recorded
+            yet
+          </p>
+          <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
+            We don&apos;t invent or backfill past prices for live results. This live quote
+            is currently{" "}
+            <span className="font-semibold text-navy">{formatAED(currentLowest)}</span>{" "}
+            including shipping; recorded price points will appear here as the scheduled
+            refresh records real snapshots.
+          </p>
+          <p className="mt-3 inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-[10px] font-medium text-slate-500">
+            <Info className="size-3" />
+            Live quotes are cached for up to {PRICE_CACHE_TTL_HOURS} hours
+          </p>
+        </div>
+      ) : (
         <>
           <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-2">
             <div>
@@ -114,13 +184,13 @@ export function PriceHistoryCard({
             </div>
             <dl className="flex gap-4 text-xs text-slate-500">
               <div>
-                <dt>30-day low</dt>
+                <dt>{mode === "real" ? "Recorded low" : "30-day low"}</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums text-navy">
                   {formatAED(stats.low)}
                 </dd>
               </div>
               <div>
-                <dt>30-day high</dt>
+                <dt>{mode === "real" ? "Recorded high" : "30-day high"}</dt>
                 <dd className="mt-0.5 font-semibold tabular-nums text-navy">
                   {formatAED(stats.high)}
                 </dd>
@@ -161,7 +231,7 @@ export function PriceHistoryCard({
                     new Intl.NumberFormat("en-US").format(Math.round(value))
                   }
                 />
-                <Tooltip content={<HistoryTooltip />} />
+                <Tooltip content={<HistoryTooltip sample={mode === "sample"} />} />
                 <Line
                   type="monotone"
                   dataKey="price"
@@ -189,33 +259,23 @@ export function PriceHistoryCard({
               )}
               {changeLabel}
             </span>
-            <span className="inline-flex items-center gap-1 text-slate-400">
-              <Info className="size-3" />
-              Illustrative only — not recorded market prices
-            </span>
+            {mode === "sample" ? (
+              <span className="inline-flex items-center gap-1 text-slate-400">
+                <Info className="size-3" />
+                Illustrative only — not recorded market prices
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-slate-500">
+                <Info className="size-3" />
+                {priceChange
+                  ? `Latest change ${priceChange.direction === "dropped" ? "down" : "up"} ${formatAED(
+                      Math.abs(priceChange.deltaAed),
+                    )} vs previous snapshot`
+                  : "Real recorded snapshots from scheduled refreshes"}
+              </span>
+            )}
           </div>
         </>
-      ) : (
-        <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-mist/50 px-4 py-8 text-center">
-          <span className="grid size-11 place-items-center rounded-full bg-white text-electric ring-1 ring-line">
-            <LineChartIcon className="size-5" />
-          </span>
-          <p className="mt-3 max-w-md text-sm font-semibold leading-snug text-navy">
-            Price tracking starts from your first search — no historical data recorded
-            yet
-          </p>
-          <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
-            We don&apos;t invent or backfill past prices for live results. This live quote is
-            currently{" "}
-            <span className="font-semibold text-navy">{formatAED(currentLowest)}</span>{" "}
-            including shipping; recorded price points will appear here as tracking history
-            builds.
-          </p>
-          <p className="mt-3 inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-[10px] font-medium text-slate-500">
-            <Info className="size-3" />
-            Live quotes are cached for up to 6 hours
-          </p>
-        </div>
       )}
     </section>
   );

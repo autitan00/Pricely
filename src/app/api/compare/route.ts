@@ -8,8 +8,10 @@ export const dynamic = "force-dynamic";
 /**
  * GET /api/compare?q=<search_query>
  *
- * Returns cached (6h) or live UAE Google Shopping offers, or a sample-data
- * fallback with `isFallback: true` so the UI never breaks.
+ * Returns cached results when fresh, otherwise automatically refreshes the
+ * exact product through the live two-step pipeline. Responses include real
+ * `price_history` snapshots and price-change summaries. A sample-data fallback
+ * with `isFallback: true` keeps the UI working when live data is unavailable.
  */
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q") ?? "";
