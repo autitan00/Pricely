@@ -444,6 +444,17 @@ function tokenize(value: string): string[] {
     .filter((token) => token.length > 1 || /^\d+$/.test(token));
 }
 
+/**
+ * Signals that keep us on a UAE product family instead of an imported
+ * grey-market listing:
+ *   - a token bonus (immersive lookup possible),
+ *   - a penalty for global-only marketplaces (e.g. ebay, walmart),
+ *   - a penalty for import-only titles (T-Mobile / AT&T / GSM-import units).
+ */
+const IMPORT_MARKETPLACE = /ebay|walmart|aliexpress|dhgate|wish|temu|shein/i;
+const IMPORT_TITLE =
+  /\b(t-?mobile|at&t|verizon|sprint|cdma|gsm[ -]?unlocked|global ready|us version|usa|import|international version)\b/i;
+
 /** Rank shopping results by title/query token overlap. */
 function titleMatchScore(title: string, query: string): number {
   const queryLower = query.trim().toLowerCase();
@@ -461,28 +472,46 @@ function titleMatchScore(title: string, query: string): number {
   return score;
 }
 
+interface RankedShoppingResult {
+  result: RawShoppingResult;
+  token: string | null;
+  index: number;
+  score: number;
+}
+
 /**
- * Pick the closest matching shopping result. Token-bearing results are
- * preferred because they allow the exact-product immersive lookup.
+ * Order shopping results by how well they match the query, preferring results
+ * that carry an immersive token and look like genuine UAE retail products.
+ */
+export function rankShoppingResults(
+  results: RawShoppingResult[],
+  query: string,
+): RankedShoppingResult[] {
+  if (!Array.isArray(results) || results.length === 0) return [];
+
+  return results
+    .map((result, index) => {
+      const title = typeof result.title === "string" ? result.title : "";
+      const token = productGroupToken(result) || null;
+      let score = titleMatchScore(title, query);
+      if (token) score += 5;
+      if (typeof result.source === "string" && IMPORT_MARKETPLACE.test(result.source))
+        score -= 20;
+      if (IMPORT_TITLE.test(title)) score -= 12;
+      return { result, token, index, score };
+    })
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+}
+
+/**
+ * Pick the closest matching shopping result. Token-bearing, UAE-friendly
+ * results are preferred because they allow the exact-product immersive lookup.
  */
 export function selectClosestShoppingResult(
   results: RawShoppingResult[],
   query: string,
 ): { result: RawShoppingResult; token: string | null; score: number } | null {
-  if (!Array.isArray(results) || results.length === 0) return null;
-
-  const candidates = results
-    .map((result, index) => {
-      const title = typeof result.title === "string" ? result.title : "";
-      const token = productGroupToken(result) || null;
-      return { result, token, index, score: titleMatchScore(title, query) };
-    })
-    .sort((a, b) => {
-      if (Boolean(b.token) !== Boolean(a.token)) return b.token ? 1 : -1;
-      return b.score - a.score || a.index - b.index;
-    });
-
-  const best = candidates[0];
+  const best = rankShoppingResults(results, query)[0];
   if (!best) return null;
   return { result: best.result, token: best.token, score: best.score };
 }
@@ -690,8 +719,8 @@ export async function fetchLiveUaePrices(
     ? searchPayload.shopping_results
     : [];
 
-  const closest = selectClosestShoppingResult(results, query);
-  if (!closest) {
+  const ranked = rankShoppingResults(results, query);
+  if (ranked.length === 0) {
     return {
       title: humanizeQuery(query),
       imageUrl: null,
@@ -700,31 +729,57 @@ export async function fetchLiveUaePrices(
     };
   }
 
-  /* Step 2 — exact product across UAE stores ------------------------------ */
-  if (closest.token) {
-    const immersivePayload = await fetchSerpApiJson<SerpApiImmersivePayload>({
-      engine: "google_immersive_product",
-      page_token: closest.token,
-      more_stores: "true",
-      gl: "ae",
-      hl: "en",
-      api_key: apiKey,
-    });
-
-    const parsed = parseImmersiveProduct(immersivePayload, query);
-    return {
-      ...parsed,
-      title:
-        parsed.title === humanizeQuery(query) &&
-        typeof closest.result.title === "string" &&
-        closest.result.title.trim()
-          ? closest.result.title.trim().slice(0, 160)
-          : parsed.title,
-      productToken: closest.token,
-    };
+  /* Step 2 — exact product across UAE stores ------------------------------ *
+   * Try the best-ranked distinct tokens (max 3). The first candidate that
+   * resolves to a multi-store UAE product wins; otherwise keep the result
+   * with the most offers. This avoids single-listing import products.       */
+  const candidates: { result: RawShoppingResult; token: string }[] = [];
+  const seenTokens = new Set<string>();
+  for (const entry of ranked) {
+    if (!entry.token || seenTokens.has(entry.token)) continue;
+    seenTokens.add(entry.token);
+    candidates.push({ result: entry.result, token: entry.token });
+    if (candidates.length >= 3) break;
   }
 
-  /* Single-step fallback only when no immersive token exists ------------- */
+  let best: ParsedLiveResult | null = null;
+  for (const candidate of candidates) {
+    try {
+      const immersivePayload = await fetchSerpApiJson<SerpApiImmersivePayload>({
+        engine: "google_immersive_product",
+        page_token: candidate.token,
+        more_stores: "true",
+        gl: "ae",
+        hl: "en",
+        api_key: apiKey,
+      });
+
+      const parsed = parseImmersiveProduct(immersivePayload, query);
+      const withTitle: ParsedLiveResult = {
+        ...parsed,
+        title:
+          parsed.title === humanizeQuery(query) &&
+          typeof candidate.result.title === "string" &&
+          candidate.result.title.trim()
+            ? candidate.result.title.trim().slice(0, 160)
+            : parsed.title,
+        productToken: candidate.token,
+      };
+
+      if (!best || withTitle.offers.length > best.offers.length) {
+        best = withTitle;
+      }
+      if (withTitle.offers.length >= 2) break;
+    } catch {
+      // Try the next candidate; the single-step fallback covers total failure.
+    }
+  }
+
+  if (best && best.offers.length > 0) {
+    return best;
+  }
+
+  /* Single-step fallback only when no usable immersive token exists ------- */
   return parseShoppingResults(results, query);
 }
 
