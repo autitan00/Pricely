@@ -53,8 +53,12 @@ export function DealDialog({
   const handleCopy = async () => {
     const write = async () => {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(destination.href);
-        return;
+        try {
+          await navigator.clipboard.writeText(destination.href);
+          return;
+        } catch {
+          // Clipboard permission can be blocked inside embedded previews.
+        }
       }
       const area = document.createElement("textarea");
       area.value = destination.href;
@@ -77,8 +81,8 @@ export function DealDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-md">
-        <DialogHeader className="border-b border-line px-6 pb-4 pt-6 text-left">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto overflow-x-hidden p-0 sm:max-w-md">
+        <DialogHeader className="min-w-0 border-b border-line px-6 pb-4 pt-6 text-left">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric">
             <ExternalLink className="size-3.5" />
             Redirect preview
@@ -91,7 +95,7 @@ export function DealDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 px-6 py-5">
+        <div className="min-w-0 space-y-4 px-6 py-5">
           <div className="flex items-center gap-3">
             <StoreLogo store={store} className="size-11" />
             <div className="min-w-0 flex-1">
@@ -188,14 +192,14 @@ export function DealDialog({
             <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
               Destination
             </p>
-            <p className="mt-1 break-all text-[11px] text-slate-600">{destination.href}</p>
+            <p className="mt-1 select-all break-all text-[11px] text-slate-600">{destination.href}</p>
             <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
               {destination.note}
             </p>
           </div>
         </div>
 
-        <DialogFooter className="border-t border-line bg-mist/50 px-6 py-4 sm:justify-between">
+        <DialogFooter className="min-w-0 border-t border-line bg-mist/50 px-6 py-4 sm:justify-between">
           <Button
             variant="ghost"
             className="text-slate-600 hover:bg-white hover:text-navy"
@@ -204,12 +208,12 @@ export function DealDialog({
             Stay on Pricely
           </Button>
           {offer.inStock && destination.href ? (
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCopy}
-                className="gap-2 border-line bg-white text-navy hover:bg-mist"
+                className="w-full gap-2 border-line bg-white text-navy hover:bg-mist sm:w-auto"
               >
                 {copied ? (
                   <Check className="size-3.5 text-emerald-600" />
@@ -218,7 +222,7 @@ export function DealDialog({
                 )}
                 {copied ? "Copied" : "Copy link"}
               </Button>
-              <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
+              <Button asChild className="w-full gap-2 whitespace-normal bg-electric text-center text-white hover:bg-electric-dark sm:w-auto">
                 <a
                   href={destination.href}
                   target="_blank"

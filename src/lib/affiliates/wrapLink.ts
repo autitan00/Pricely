@@ -33,61 +33,66 @@ export function normalizeHttpUrl(value: string | null | undefined): string | nul
   let clean = value.trim();
   if (!clean) return null;
   if (/^http:\/\//i.test(clean)) clean = `https://${clean.slice(7)}`;
-  else if (!/^https:\/\//i.test(clean)) clean = `https://${clean}`;
+  if (!/^https:\/\//i.test(clean)) return null;
   if (!isValidHttpUrl(clean)) return null;
-  try {
-    return new URL(clean).toString();
-  } catch {
-    return null;
-  }
+  // Keep already-valid https URLs byte-for-byte; never rewrite merchant URLs.
+  return clean;
 }
 
 type SearchBuilder = {
   pattern: RegExp;
+  /** Receives the raw product name and returns a fully-encoded URL. */
   build: (query: string) => string;
   /** Verified to respond (not 404) from this environment. */
   verified: boolean;
 };
 
+const enc = encodeURIComponent;
+
+/** Jumbo 404s on very long queries, so drop spec details in brackets. */
+function jumboQuery(query: string): string {
+  return query.replace(/\s*\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
 const SEARCH_BUILDERS: SearchBuilder[] = [
   {
     pattern: /amazon/i,
-    build: (q) => `https://www.amazon.ae/s?k=${q}`,
+    build: (q) => `https://www.amazon.ae/s?k=${enc(q)}`,
     verified: true,
   },
   {
     pattern: /noon/i,
-    build: (q) => `https://www.noon.com/uae-en/search?q=${q}`,
+    build: (q) => `https://www.noon.com/uae-en/search?q=${enc(q)}`,
     verified: true,
   },
   {
     pattern: /sharaf/i,
-    build: (q) => `https://www.sharafdg.com/catalogsearch/result/?q=${q}`,
+    build: (q) => `https://www.sharafdg.com/catalogsearch/result/?q=${enc(q)}`,
     verified: false,
   },
   {
     pattern: /jumbo/i,
-    build: (q) => `https://www.jumbo.ae/search/${q}`,
+    build: (q) => `https://www.jumbo.ae/search/${enc(jumboQuery(q))}`,
     verified: true,
   },
   {
     pattern: /e-?max\b|emax/i,
-    build: (q) => `https://www.emaxme.com/catalogsearch/result/?q=${q}`,
+    build: (q) => `https://www.emaxme.com/catalogsearch/result/?q=${enc(q)}`,
     verified: false,
   },
   {
     pattern: /carrefour/i,
-    build: (q) => `https://www.carrefouruae.com/mafuae/en/search?query=${q}`,
+    build: (q) => `https://www.carrefouruae.com/mafuae/en/search?query=${enc(q)}`,
     verified: true,
   },
   {
     pattern: /apple/i,
-    build: (q) => `https://www.apple.com/ae/search?search=${q}`,
+    build: (q) => `https://www.apple.com/ae/search?search=${enc(q)}`,
     verified: true,
   },
   {
     pattern: /microless/i,
-    build: (q) => `https://www.microless.com/search/?q=${q}`,
+    build: (q) => `https://www.microless.com/search/?q=${enc(q)}`,
     verified: false,
   },
 ];
@@ -108,7 +113,7 @@ export function buildRetailerSearchUrl(
   productName: string,
   website?: string,
 ): RetailerSearchUrl {
-  const productQuery = encodeURIComponent(productName.trim().slice(0, 180));
+  const productQuery = productName.trim().slice(0, 180);
 
   const match = SEARCH_BUILDERS.find((builder) => builder.pattern.test(retailerName));
   if (match) {
