@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
+import { hasAmazonAssociateTag } from "@/lib/affiliates/wrapLink";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -12,6 +13,8 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default function AffiliateDisclosurePage() {
+  const amazonAssociate = hasAmazonAssociateTag();
+
   return (
     <InfoPage
       eyebrow="Transparency"
@@ -25,11 +28,17 @@ export default function AffiliateDisclosurePage() {
           more because of it, and the price you see on Pricely is not increased to cover it.
         </p>
         <p>
-          Our link wrapper normalises the destination URL and, when affiliate programs are
-          connected, appends the relevant tracking parameters. In this prototype no
-          affiliate program is active yet: the wrapper is a placeholder for Amazon.ae,
-          ArabClicks and Awin, and links simply open the retailer&apos;s page.
+          Our link wrapper validates the destination URL and, when an affiliate program is
+          configured, applies the relevant tracking tag or network deep-link. Supported
+          programs are optional: Amazon.ae Associates and approved templates for Noon,
+          Jumbo, Sharaf DG, Carrefour UAE and Microless. When a program is not configured,
+          the link opens the retailer&apos;s page unchanged.
         </p>
+        {amazonAssociate ? (
+          <p className="font-medium text-navy">
+            As an Amazon Associate I earn from qualifying purchases.
+          </p>
+        ) : null}
       </InfoSection>
 
       <InfoSection title="Ranking is never for sale">
@@ -52,17 +61,17 @@ export default function AffiliateDisclosurePage() {
           partnerships in future, they will be clearly labelled as advertising or
           sponsorship and kept separate from organic price rankings.
         </p>
-        <ul className="space-y-2 rounded-xl border border-line bg-mist/50 p-4 text-xs text-slate-600">
+        <ul className="space-y-2 rounded-md border border-line bg-mist/50 p-4 text-xs text-slate-600">
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
             <span>Sponsored content will never be disguised as an organic lowest price.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
             <span>Advertisers will not be able to edit shopping guides, seller notes or scores.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
             <span>Any change to this model will be reflected on this page.</span>
           </li>
         </ul>
@@ -78,13 +87,13 @@ export default function AffiliateDisclosurePage() {
         <p>
           Always confirm the final price, warranty type and returns policy on the
           retailer&apos;s checkout page. If a deal looks unusually cheap, run a{" "}
-          <Link href="/trust-check" className="font-semibold text-electric hover:underline">
+          <Link href="/trust-check" className="font-semibold text-electric-dark hover:underline">
             Trust Check
           </Link>{" "}
           before paying, and read our guide on{" "}
           <Link
             href="/guides/spot-suspicious-online-electronics-stores-uae"
-            className="font-semibold text-electric hover:underline"
+            className="font-semibold text-electric-dark hover:underline"
           >
             spotting suspicious online stores
           </Link>
@@ -93,10 +102,9 @@ export default function AffiliateDisclosurePage() {
       </InfoSection>
 
       <InfoNote tone="amber">
-        <span className="font-semibold">Prototype note:</span> no affiliate commissions,
-        sponsored placements or advertising are active in this demo build. This page
-        describes how the product is designed to work and will be updated before any
-        monetisation goes live.
+        <span className="font-semibold">Note:</span> affiliate programs only activate when
+        their credentials are configured in the server environment. Rankings always remain
+        cost-only.
       </InfoNote>
     </InfoPage>
   );

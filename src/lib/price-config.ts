@@ -27,3 +27,18 @@ export const PRICE_CACHE_TTL_MS = PRICE_CACHE_TTL_HOURS * 60 * 60 * 1000;
 export const PRICE_CACHE_TTL_LABEL = `${PRICE_CACHE_TTL_HOURS} hour${
   PRICE_CACHE_TTL_HOURS === 1 ? "" : "s"
 }`;
+
+/**
+ * Maximum number of `google_immersive_product` store pages fetched for one
+ * product. Default 3, hard ceiling 5 (each page returns roughly 10 stores).
+ */
+function parseStorePages(value: string | undefined, fallback: number): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(5, Math.max(1, Math.trunc(parsed)));
+}
+
+export const SERPAPI_MAX_STORE_PAGES = parseStorePages(
+  process.env.SERPAPI_MAX_STORE_PAGES,
+  3,
+);

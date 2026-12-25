@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-20 text-center sm:px-6">
-      <span className="grid size-14 place-items-center rounded-2xl bg-electric-soft text-electric">
+      <span className="grid size-14 place-items-center rounded-lg bg-mist text-electric-dark">
         <Compass className="size-7" />
       </span>
-      <p className="mt-5 text-[11px] font-semibold uppercase tracking-wide text-electric">
+      <p className="mt-5 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
         404 · Page not found
       </p>
       <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
@@ -26,7 +26,7 @@ export default function NotFound() {
         browsing the UAE electronics comparisons instead.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
-        <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
+        <Button asChild className="gap-2 bg-electric-dark text-white hover:bg-electric-dark">
           <Link href="/search">
             Browse comparisons <ArrowRight className="size-4" />
           </Link>

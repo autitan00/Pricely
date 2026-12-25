@@ -32,7 +32,7 @@ export function SiteHeader() {
   const router = useRouter();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <PricelyLogo />
@@ -74,7 +74,7 @@ export function SiteHeader() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="h-9 gap-2 rounded-full border-line bg-white px-2.5 text-sm font-medium text-navy shadow-none hover:bg-mist sm:px-3"
+                className="h-9 gap-2 rounded-md border-line bg-white px-2.5 text-sm font-medium text-navy shadow-none hover:bg-mist sm:px-3"
               >
                 <span className="grid size-5 place-items-center rounded-full bg-navy text-[9px] font-bold tracking-wide text-white">
                   AE
@@ -111,7 +111,7 @@ export function SiteHeader() {
                     </span>
                   </span>
                   {region.active ? (
-                    <span className="flex items-center gap-1 text-xs font-semibold text-electric">
+                    <span className="flex items-center gap-1 text-xs font-semibold text-electric-dark">
                       <Check className="size-3.5" /> Active
                     </span>
                   ) : (
@@ -135,15 +135,15 @@ export function SiteHeader() {
           <Button
             asChild
             variant="ghost"
-            className="relative h-9 gap-2 rounded-full px-2.5 text-sm font-medium text-slate-600 hover:bg-mist hover:text-navy sm:px-3"
+            className="relative h-9 gap-2 rounded-md px-2.5 text-sm font-medium text-slate-600 hover:bg-mist hover:text-navy sm:px-3"
           >
             <Link href="/wishlist" aria-label={`Wishlist, ${count} saved`}>
-              <Heart className={cn("size-[18px]", count > 0 && "fill-electric text-electric")} />
+              <Heart className={cn("size-[18px]", count > 0 && "fill-electric text-electric-dark")} />
               <span className="hidden sm:inline">Wishlist</span>
               <span
                 className={cn(
                   "grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-                  count > 0 ? "bg-electric text-white" : "bg-mist text-slate-500",
+                  count > 0 ? "bg-electric-dark text-white" : "bg-mist text-slate-500",
                 )}
               >
                 {count}
@@ -157,7 +157,7 @@ export function SiteHeader() {
                 variant="ghost"
                 size="icon"
                 aria-label="Open menu"
-                className="size-9 rounded-full text-slate-600 hover:bg-mist hover:text-navy md:hidden"
+                className="size-9 rounded-md text-slate-600 hover:bg-mist hover:text-navy md:hidden"
               >
                 <Menu className="size-5" />
               </Button>
@@ -183,7 +183,7 @@ export function SiteHeader() {
                 onSelect={() => router.push("/trust-check")}
                 className="cursor-pointer gap-2 py-2"
               >
-                <ShieldCheck className="size-4 text-electric" />
+                <ShieldCheck className="size-4 text-electric-dark" />
                 Trust Check
               </DropdownMenuItem>
               <DropdownMenuItem

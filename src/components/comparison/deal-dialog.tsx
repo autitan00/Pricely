@@ -84,7 +84,7 @@ export function DealDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto overflow-x-hidden p-0 sm:max-w-md">
         <DialogHeader className="min-w-0 border-b border-line px-6 pb-4 pt-6 text-left">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
             <ExternalLink className="size-3.5" />
             Redirect preview
           </div>
@@ -160,8 +160,8 @@ export function DealDialog({
             </div>
           )}
 
-          <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft p-3 text-[11px] leading-relaxed text-navy-muted">
-            <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-electric" />
+          <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-mist p-3 text-[11px] leading-relaxed text-navy-muted">
+            <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-electric-dark" />
             <span>
               <span className="font-semibold text-navy">Affiliate disclosure:</span> Pricely
               may earn a commission if you buy through this link, at no extra cost to you.
@@ -223,7 +223,7 @@ export function DealDialog({
                 )}
                 {copied ? "Copied" : "Copy link"}
               </Button>
-              <Button asChild className="w-full gap-2 whitespace-normal bg-electric text-center text-white hover:bg-electric-dark sm:w-auto">
+              <Button asChild className="w-full gap-2 whitespace-normal bg-electric-dark text-center text-white hover:bg-electric-dark sm:w-auto">
                 <a
                   href={destination.href}
                   target="_blank"

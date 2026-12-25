@@ -34,17 +34,17 @@ export default function AboutPage() {
           You can narrow the list to authorised and major stores, or include independent
           shops to see the full range.
         </p>
-        <ul className="space-y-2 rounded-xl border border-line bg-mist/50 p-4 text-xs text-slate-600">
+        <ul className="space-y-2 rounded-md border border-line bg-mist/50 p-4 text-xs text-slate-600">
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
             <span>Live feed: Google Shopping (UAE, AED) offers fetched automatically.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
             <span>Cache: results are reused for up to {PRICE_CACHE_TTL_HOURS} hours to keep prices stable and fast.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
             <span>Fallback: sample data is clearly labelled whenever live data is unavailable.</span>
           </li>
         </ul>
@@ -83,7 +83,7 @@ export default function AboutPage() {
           the shopping experience; they do not prove the item is official UAE stock or
           covered by a manufacturer warranty. That is why every offer labels its warranty
           type, and why our{" "}
-          <Link href="/trust-check" className="font-semibold text-electric hover:underline">
+          <Link href="/trust-check" className="font-semibold text-electric-dark hover:underline">
             Trust Check
           </Link>{" "}
           tool helps you check a shop independently.
@@ -102,7 +102,7 @@ export default function AboutPage() {
           build. If that changes, the{" "}
           <Link
             href="/affiliate-disclosure"
-            className="font-semibold text-electric hover:underline"
+            className="font-semibold text-electric-dark hover:underline"
           >
             affiliate disclosure
           </Link>{" "}
@@ -113,22 +113,22 @@ export default function AboutPage() {
 
       <InfoNote>
         Spotted a wrong price, a broken link or a suspicious seller?{" "}
-        <Link href="/report" className="font-semibold text-electric hover:underline">
+        <Link href="/report" className="font-semibold text-electric-dark hover:underline">
           Send a report
         </Link>{" "}
         — reports are saved locally in this prototype. You can also read our{" "}
-        <Link href="/privacy" className="font-semibold text-electric hover:underline">
+        <Link href="/privacy" className="font-semibold text-electric-dark hover:underline">
           privacy summary
         </Link>{" "}
         and{" "}
-        <Link href="/terms" className="font-semibold text-electric hover:underline">
+        <Link href="/terms" className="font-semibold text-electric-dark hover:underline">
           terms
         </Link>
         .
       </InfoNote>
 
       <div className="flex flex-wrap gap-2">
-        <Button asChild className="gap-2 bg-electric text-white hover:bg-electric-dark">
+        <Button asChild className="gap-2 bg-electric-dark text-white hover:bg-electric-dark">
           <Link href="/search">
             Compare UAE prices <ArrowRight className="size-4" />
           </Link>

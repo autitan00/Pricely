@@ -29,7 +29,7 @@ export function StoreLogo({
   return (
     <span
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-lg text-sm font-bold tracking-tight shadow-sm ring-1 ring-black/5",
+        "grid size-11 shrink-0 place-items-center rounded-lg text-sm font-bold tracking-tight ring-1 ring-black/5",
         className,
       )}
       style={{ backgroundColor: store.color, color: store.text }}
@@ -53,7 +53,7 @@ export function StoreWordmark({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
+        "inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy",
         className,
       )}
     >

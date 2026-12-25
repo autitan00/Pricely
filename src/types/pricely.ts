@@ -203,6 +203,10 @@ export interface CompareResponse {
   history?: PriceHistorySnapshot[];
   /** Change between the two latest recorded snapshots, when one exists. */
   priceChange?: PriceChangeSummary | null;
+  /** Total number of live store offers returned across all fetched pages. */
+  totalStores?: number;
+  /** True when SerpApi reported more store pages than we fetched. */
+  hasMoreStores?: boolean;
 }
 
 /** Metadata passed to the comparison UI to describe price freshness. */

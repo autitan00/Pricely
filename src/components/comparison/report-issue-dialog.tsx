@@ -118,7 +118,7 @@ export function ReportIssueDialog({
                       className={cn(
                         "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition-colors",
                         reason === option
-                          ? "border-electric/40 bg-electric-soft text-navy"
+                          ? "border-electric/40 bg-mist text-navy"
                           : "border-line bg-white text-slate-600 hover:bg-mist",
                       )}
                     >
@@ -153,8 +153,8 @@ export function ReportIssueDialog({
                 />
               </div>
 
-              <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft p-3 text-[11px] leading-relaxed text-navy-muted">
-                <Info className="mt-0.5 size-3.5 shrink-0 text-electric" />
+              <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-mist p-3 text-[11px] leading-relaxed text-navy-muted">
+                <Info className="mt-0.5 size-3.5 shrink-0 text-electric-dark" />
                 <span>
                   <span className="font-semibold text-navy">Prototype:</span> reports are
                   simulated locally and are not stored or sent anywhere.
@@ -167,7 +167,7 @@ export function ReportIssueDialog({
         <DialogFooter className="border-t border-line bg-mist/50 px-6 py-4 sm:justify-end">
           {submitted ? (
             <Button
-              className="bg-electric text-white hover:bg-electric-dark"
+              className="bg-electric-dark text-white hover:bg-electric-dark"
               onClick={() => handleOpenChange(false)}
             >
               Done
@@ -183,7 +183,7 @@ export function ReportIssueDialog({
               </Button>
               <Button
                 onClick={submit}
-                className="gap-1.5 bg-electric text-white hover:bg-electric-dark"
+                className="gap-1.5 bg-electric-dark text-white hover:bg-electric-dark"
               >
                 <Flag className="size-3.5" />
                 Submit report

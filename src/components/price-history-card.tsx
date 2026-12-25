@@ -45,7 +45,7 @@ function HistoryTooltip({
   if (!point) return null;
 
   return (
-    <div className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs shadow-lg">
+    <div className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs">
       <p className="font-medium text-slate-500">{point.label}</p>
       <p className="mt-0.5 font-semibold tabular-nums text-navy">
         {formatAED(point.price)}
@@ -112,11 +112,11 @@ export function PriceHistoryCard({
   return (
     <section
       aria-label="Price history"
-      className="flex min-w-0 flex-col rounded-2xl border border-line bg-white p-4 sm:p-5"
+      className="flex min-w-0 flex-col rounded-lg border border-line bg-white p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
             <LineChartIcon className="size-3.5" />
             Price History
           </p>
@@ -136,7 +136,7 @@ export function PriceHistoryCard({
         ) : mode === "real" ? (
           <Badge
             variant="outline"
-            className="border-blue-100 bg-electric-soft text-[10px] font-semibold text-electric"
+            className="border-blue-100 bg-mist text-[10px] font-semibold text-electric-dark"
           >
             {recordedPoints.length} recorded snapshots
           </Badge>
@@ -151,8 +151,8 @@ export function PriceHistoryCard({
       </div>
 
       {mode === "empty" ? (
-        <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line bg-mist/50 px-4 py-8 text-center">
-          <span className="grid size-11 place-items-center rounded-full bg-white text-electric ring-1 ring-line">
+        <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-md border border-dashed border-line bg-mist/50 px-4 py-8 text-center">
+          <span className="grid size-11 place-items-center rounded-full bg-white text-electric-dark ring-1 ring-line">
             <LineChartIcon className="size-5" />
           </span>
           <p className="mt-3 max-w-md text-sm font-semibold leading-snug text-navy">

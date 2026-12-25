@@ -82,7 +82,7 @@ function CategoryPills({
 function SearchResultsSkeleton({ query }: { query: string }) {
   return (
     <div className="mt-6">
-      <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-electric-soft px-4 py-3 text-xs font-medium text-electric">
+      <div className="flex items-center gap-2 rounded-md border border-blue-100 bg-mist px-4 py-3 text-xs font-medium text-electric-dark">
         <Loader2 className="size-3.5 animate-spin" />
         Fetching live UAE prices for “{query}” — checking our {PRICE_CACHE_TTL_HOURS}-hour cache first…
       </div>
@@ -90,9 +90,9 @@ function SearchResultsSkeleton({ query }: { query: string }) {
         {Array.from({ length: 3 }).map((_, index) => (
           <div
             key={index}
-            className="rounded-2xl border border-line bg-white p-4"
+            className="rounded-lg border border-line bg-white p-4"
           >
-            <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+            <Skeleton className="aspect-[4/3] w-full rounded-md" />
             <div className="mt-4 flex justify-between">
               <Skeleton className="h-3 w-20" />
               <Skeleton className="h-3 w-12" />
@@ -130,7 +130,7 @@ function EmptyState({
   if (query) params.set("q", query);
   const clearHref = params.toString() ? `/search?${params.toString()}` : "/search";
   return (
-    <div className="mt-6 rounded-2xl border border-dashed border-line bg-white px-6 py-16 text-center">
+    <div className="mt-6 rounded-lg border border-dashed border-line bg-white px-6 py-16 text-center">
       <span className="mx-auto grid size-12 place-items-center rounded-full bg-mist text-slate-400">
         <SearchX className="size-6" />
       </span>
@@ -165,7 +165,7 @@ function LiveOffersPreview({
   const href = `/product/${product.slug}?q=${encodeURIComponent(query)}`;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white">
+    <div className="overflow-hidden rounded-lg border border-line bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div>
           <p className="text-sm font-semibold text-navy">
@@ -224,7 +224,7 @@ function LiveOffersPreview({
       <div className="border-t border-line bg-mist/40 px-4 py-3">
         <Button
           asChild
-          className="h-9 w-full gap-1.5 rounded-lg bg-electric text-xs font-semibold text-white hover:bg-electric-dark"
+          className="h-9 w-full gap-1.5 rounded-lg bg-electric-dark text-xs font-semibold text-white hover:bg-electric-dark"
         >
           <Link href={href}>
             Compare all {sorted.length} offers <ArrowRight className="size-3.5" />
@@ -326,7 +326,7 @@ export function LiveSearchResults({
     return (
       <>
         <CategoryPills query={query} category={category} />
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white px-4 py-3">
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-white px-4 py-3">
           <LiveStatusBadge
             meta={{
               source: data.source === "cache" ? "cache" : "live",
@@ -370,7 +370,7 @@ export function LiveSearchResults({
   return (
     <>
       <CategoryPills query={query} category={category} />
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-line bg-mist/60 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
+      <div className="mt-4 flex items-start gap-2 rounded-md border border-line bg-mist/60 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
         <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
         <span>
           <span className="font-semibold text-navy">Sample demo data.</span>{" "}

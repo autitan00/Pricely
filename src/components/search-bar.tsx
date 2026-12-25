@@ -15,6 +15,7 @@ import {
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
+import { parseSearchInput } from "@/lib/product-url";
 import type { CompareResponse } from "@/types/pricely";
 
 type SearchBarProps = {
@@ -28,7 +29,7 @@ type SearchBarProps = {
 export function SearchBar({
   size = "default",
   defaultValue = "",
-  placeholder = "Search products, brands or models…",
+  placeholder = "Search product or paste link…",
   autoFocus = false,
   className,
 }: SearchBarProps) {
@@ -41,10 +42,16 @@ export function SearchBar({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const parsed = useMemo(() => parseSearchInput(query), [query]);
+  const isPastedUrl = parsed.kind === "url";
+  /** Query actually sent to the live engine: extracted name for URLs. */
+  const effectiveQuery = isPastedUrl ? parsed.query : query.trim();
+
   const results = useMemo(() => {
+    if (isPastedUrl) return [];
     if (!query.trim()) return trendingProducts.slice(0, 4);
     return searchProductViews(query).slice(0, 6);
-  }, [query]);
+  }, [query, isPastedUrl]);
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
@@ -81,9 +88,14 @@ export function SearchBar({
    * The engine returns a live product slug, or a sample fallback product.
    */
   const submit = async () => {
-    const trimmed = query.trim();
-    if (activeIndex >= 0 && results[activeIndex]) {
+    const trimmed = effectiveQuery;
+    if (!isPastedUrl && activeIndex >= 0 && results[activeIndex]) {
       goToProduct(results[activeIndex].slug);
+      return;
+    }
+    if (isPastedUrl && (parsed.needsModel || !parsed.query)) {
+      setOpen(true);
+      inputRef.current?.focus();
       return;
     }
     if (!trimmed) {
@@ -94,7 +106,11 @@ export function SearchBar({
     if (submitting) return;
 
     setSubmitting(true);
-    setSubmitStatus("Finding live UAE prices…");
+    setSubmitStatus(
+      isPastedUrl
+        ? `Searching all UAE stores for “${trimmed}”…`
+        : "Finding live UAE prices…",
+    );
     try {
       const response = await fetch(`/api/compare?q=${encodeURIComponent(trimmed)}`, {
         cache: "no-store",
@@ -117,26 +133,27 @@ export function SearchBar({
   const isLarge = size === "lg";
 
   return (
-    <div ref={wrapperRef} className={cn("relative w-full", className)}>
+    <div ref={wrapperRef} className={cn("relative w-full min-w-0", className)}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
         role="search"
+        className="min-w-0"
       >
         <div
           className={cn(
-            "flex items-center gap-2 rounded-xl border bg-white transition-shadow",
+            "flex items-center gap-2 rounded-md border bg-white transition-shadow",
             isLarge
-              ? "h-14 gap-3 rounded-2xl border-white/20 px-4 shadow-[0_18px_50px_-12px_rgba(2,6,23,0.45)] sm:px-5"
-              : "h-11 border-line px-3 focus-within:border-electric/40 focus-within:ring-4 focus-within:ring-electric/10",
+              ? "h-14 gap-3 rounded-lg border-line px-4 sm:px-5 focus-within:border-electric-dark/50"
+              : "h-11 border-line px-3 focus-within:border-electric-dark/50",
           )}
         >
           <Search
             className={cn(
               "shrink-0 text-slate-400",
-              isLarge ? "size-5 text-electric" : "size-4",
+              isLarge ? "size-5" : "size-4",
             )}
           />
           <input
@@ -189,10 +206,10 @@ export function SearchBar({
             type="submit"
             disabled={submitting}
             className={cn(
-              "shrink-0 rounded-lg bg-electric font-semibold text-white transition-colors hover:bg-electric-dark disabled:cursor-wait disabled:opacity-80",
+              "shrink-0 rounded-md bg-electric-dark font-semibold text-white transition-colors hover:bg-navy disabled:cursor-wait disabled:opacity-80",
               isLarge
-                ? "hidden h-10 items-center gap-1.5 px-5 text-sm sm:inline-flex"
-                : "hidden h-8 items-center px-3 text-xs sm:inline-flex",
+                ? "inline-flex h-10 items-center gap-1.5 px-3.5 text-sm sm:px-5"
+                : "inline-flex h-8 items-center gap-1 px-2.5 text-xs sm:px-3",
             )}
           >
             {submitting ? (
@@ -209,17 +226,47 @@ export function SearchBar({
           </button>
         </div>
         {submitStatus ? (
-          <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-200 sm:text-slate-500">
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
             <Loader2 className="size-3 animate-spin" />
             {submitStatus}
           </p>
         ) : null}
       </form>
 
+      {isPastedUrl ? (
+        parsed.needsModel || !parsed.query ? (
+          <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            {parsed.message ??
+              "This link has no readable product name. Enter the model name instead."}
+          </p>
+        ) : (
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-line bg-mist px-3 py-2 text-xs text-slate-600">
+            <span>
+              Searching all UAE stores for:{" "}
+              <span className="font-medium text-navy">{parsed.query}</span>
+              {parsed.host ? (
+                <span className="text-slate-500"> (from {parsed.host})</span>
+              ) : null}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery(parsed.query);
+                setActiveIndex(-1);
+                inputRef.current?.focus();
+              }}
+              className="font-semibold text-electric-dark hover:text-electric-dark"
+            >
+              Edit
+            </button>
+          </p>
+        )
+      ) : null}
+
       {open ? (
         <div
           className={cn(
-            "absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl border border-line bg-white shadow-xl shadow-navy/10",
+            "absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-lg border border-line bg-white",
             isLarge ? "top-full" : "top-full",
           )}
         >
@@ -228,6 +275,10 @@ export function SearchBar({
               {submitting ? (
                 <>
                   <Search className="size-3" /> Searching live UAE prices
+                </>
+              ) : isPastedUrl ? (
+                <>
+                  <Search className="size-3" /> Pasted store link
                 </>
               ) : query.trim() ? (
                 <>
@@ -239,16 +290,18 @@ export function SearchBar({
                 </>
               )}
             </p>
-            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-              Sample suggestions
-            </span>
+            {!isPastedUrl ? (
+              <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                Sample suggestions
+              </span>
+            ) : null}
           </div>
 
           {submitting ? (
             <div className="space-y-1 p-3">
               {Array.from({ length: 2 }).map((_, index) => (
                 <div key={index} className="flex items-center gap-3 px-2.5 py-2">
-                  <Skeleton className="size-9 shrink-0 rounded-xl" />
+                  <Skeleton className="size-9 shrink-0 rounded-md" />
                   <div className="min-w-0 flex-1">
                     <Skeleton className="h-3.5 w-2/3" />
                     <Skeleton className="mt-2 h-3 w-1/2" />
@@ -256,9 +309,31 @@ export function SearchBar({
                 </div>
               ))}
               <p className="flex items-center gap-1.5 px-1 pb-1 pt-1.5 text-[11px] text-slate-500">
-                <Loader2 className="size-3 animate-spin text-electric" />
+                <Loader2 className="size-3 animate-spin text-electric-dark" />
                 Checking our {PRICE_CACHE_TTL_HOURS}-hour cache and fetching live UAE offers…
               </p>
+            </div>
+          ) : isPastedUrl ? (
+            <div className="px-4 pb-4 pt-2">
+              {parsed.needsModel || !parsed.query ? (
+                <>
+                  <p className="text-sm font-medium text-navy">
+                    Enter the model name to compare prices
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {parsed.message ??
+                      "This link does not include a readable product name."}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-medium text-navy">{parsed.query}</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Press Enter to compare this product across UAE retailers. You can
+                    edit the name above if it needs tightening.
+                  </p>
+                </>
+              )}
             </div>
           ) : results.length > 0 ? (
             <ul className="max-h-[320px] overflow-y-auto p-2">
@@ -286,7 +361,7 @@ export function SearchBar({
                     <ArrowRight
                       className={cn(
                         "size-4 shrink-0 text-slate-300",
-                        activeIndex === index && "text-electric",
+                        activeIndex === index && "text-electric-dark",
                       )}
                     />
                   </button>
@@ -301,9 +376,9 @@ export function SearchBar({
                 are cached for {PRICE_CACHE_TTL_HOURS} hours.
               </p>
               <Link
-                href={`/search?q=${encodeURIComponent(query)}`}
+                href={`/search?q=${encodeURIComponent(effectiveQuery)}`}
                 onClick={() => setOpen(false)}
-                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-electric hover:text-electric-dark"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-electric-dark hover:text-electric-dark"
               >
                 Browse all comparisons <ArrowRight className="size-3" />
               </Link>
@@ -316,9 +391,13 @@ export function SearchBar({
               Enter to fetch live UAE prices
             </span>
             <Link
-              href={query.trim() ? `/search?q=${encodeURIComponent(query)}` : "/search"}
+              href={
+                effectiveQuery
+                  ? `/search?q=${encodeURIComponent(effectiveQuery)}`
+                  : "/search"
+              }
               onClick={() => setOpen(false)}
-              className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-electric hover:text-electric-dark"
+              className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-electric-dark hover:text-electric-dark"
             >
               View all results <ArrowRight className="size-3" />
             </Link>

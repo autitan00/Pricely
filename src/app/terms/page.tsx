@@ -55,7 +55,7 @@ export default function TermsPage() {
           separate questions. Read our guide on{" "}
           <Link
             href="/guides/uae-official-tdra-warranty-vs-seller-warranty"
-            className="font-semibold text-electric hover:underline"
+            className="font-semibold text-electric-dark hover:underline"
           >
             UAE official vs seller warranty
           </Link>{" "}
@@ -85,7 +85,7 @@ export default function TermsPage() {
           the{" "}
           <Link
             href="/affiliate-disclosure"
-            className="font-semibold text-electric hover:underline"
+            className="font-semibold text-electric-dark hover:underline"
           >
             affiliate disclosure
           </Link>{" "}
@@ -118,11 +118,11 @@ export default function TermsPage() {
       <InfoNote tone="amber">
         <span className="font-semibold">Summary:</span> compare here, verify on the
         retailer&apos;s site, and pay through a method that protects you. Questions? Use the{" "}
-        <Link href="/report" className="font-semibold text-electric hover:underline">
+        <Link href="/report" className="font-semibold text-electric-dark hover:underline">
           report form
         </Link>{" "}
         or read our{" "}
-        <Link href="/privacy" className="font-semibold text-electric hover:underline">
+        <Link href="/privacy" className="font-semibold text-electric-dark hover:underline">
           privacy summary
         </Link>
         .

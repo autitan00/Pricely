@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           Wishlist items, target price alerts and reports are stored in your browser&apos;s
           local storage. They are not tied to an account and are not sent to Pricely.
         </p>
-        <div className="overflow-x-auto rounded-xl border border-line">
+        <div className="overflow-x-auto rounded-md border border-line">
           <table className="w-full min-w-[420px] text-left text-xs">
             <thead className="bg-mist/70 text-[10px] uppercase tracking-wide text-slate-500">
               <tr>
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
       <InfoSection title="Trust Check does not scrape websites">
         <p>
           The{" "}
-          <Link href="/trust-check" className="font-semibold text-electric hover:underline">
+          <Link href="/trust-check" className="font-semibold text-electric-dark hover:underline">
             Trust Check
           </Link>{" "}
           tool parses the URL or store name in your browser. Pricely does not request,
@@ -128,7 +128,7 @@ export default function PrivacyPage() {
 
       <InfoNote>
         Questions or corrections about privacy? Use the{" "}
-        <Link href="/report" className="font-semibold text-electric hover:underline">
+        <Link href="/report" className="font-semibold text-electric-dark hover:underline">
           report form
         </Link>{" "}
         in this prototype, or contact the site operator once a support channel is published.

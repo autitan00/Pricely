@@ -32,7 +32,7 @@ export default function GuidesPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="max-w-2xl">
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
           <BookOpen className="size-3.5" />
           UAE Shopping Guides
         </p>
@@ -51,7 +51,7 @@ export default function GuidesPage() {
           return (
             <article
               key={guide.slug}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,0.4)]"
+              className="group flex flex-col overflow-hidden rounded-lg border border-line bg-white transition-all hover:border-slate-300"
             >
               <div className="relative aspect-[16/9] overflow-hidden bg-mist">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,7 +67,7 @@ export default function GuidesPage() {
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-electric-soft text-electric">
+                  <span className="grid size-10 place-items-center rounded-md bg-mist text-electric-dark">
                     <Icon className="size-5" />
                   </span>
                   <Badge
@@ -80,7 +80,7 @@ export default function GuidesPage() {
                 <h2 className="mt-4 text-base font-semibold leading-snug text-navy">
                   <Link
                     href={`/guides/${guide.slug}`}
-                    className="transition-colors hover:text-electric"
+                    className="transition-colors hover:text-electric-dark"
                   >
                     {guide.title}
                   </Link>
@@ -95,7 +95,7 @@ export default function GuidesPage() {
                   </span>
                   <Link
                     href={`/guides/${guide.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-electric hover:text-electric-dark"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-electric-dark hover:text-electric-dark"
                   >
                     Read guide <ArrowRight className="size-3.5" />
                   </Link>
@@ -106,7 +106,7 @@ export default function GuidesPage() {
         })}
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 rounded-xl border border-line bg-mist/60 px-4 py-4 text-[11px] leading-relaxed text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-8 flex flex-col gap-4 rounded-md border border-line bg-mist/60 px-4 py-4 text-[11px] leading-relaxed text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl">
           <span className="font-semibold text-navy">Editorial note:</span> these guides are
           general shopping education, not legal, tax or financial advice. Customs and VAT
@@ -115,7 +115,7 @@ export default function GuidesPage() {
         </p>
         <Link
           href="/trust-check"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy transition-colors hover:border-electric/40 hover:text-electric"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-navy transition-colors hover:border-electric/40 hover:text-electric-dark"
         >
           Check a store <ArrowRight className="size-3.5" />
         </Link>

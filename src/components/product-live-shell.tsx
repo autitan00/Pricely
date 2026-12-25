@@ -153,7 +153,7 @@ export function ProductLiveShell({
   if (!state) {
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+        <div className="rounded-lg border border-dashed border-line bg-white px-6 py-14 text-center">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-mist text-slate-400">
             <SearchX className="size-6" />
           </span>
@@ -168,7 +168,7 @@ export function ProductLiveShell({
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <Button
               asChild
-              className="gap-2 rounded-lg bg-electric text-white hover:bg-electric-dark"
+              className="gap-2 rounded-lg bg-electric-dark text-white hover:bg-electric-dark"
             >
               <Link href={`/search?q=${encodeURIComponent(query)}`}>Search again</Link>
             </Button>

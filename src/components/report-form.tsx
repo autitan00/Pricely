@@ -119,7 +119,7 @@ export function ReportForm() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <section className="rounded-lg border border-line bg-white p-5 sm:p-6">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-amber-600">
           <Flag className="size-3.5" />
           Report an issue
@@ -135,7 +135,7 @@ export function ReportForm() {
         {submitted ? (
           <div
             role="status"
-            className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-800"
+            className="mt-4 flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-800"
           >
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
             <div className="min-w-0">
@@ -160,9 +160,9 @@ export function ReportForm() {
                 <label
                   key={option.value}
                   className={cn(
-                    "flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors",
+                    "flex cursor-pointer items-start gap-2.5 rounded-md border p-3 transition-colors",
                     type === option.value
-                      ? "border-electric/40 bg-electric-soft text-navy"
+                      ? "border-electric/40 bg-mist text-navy"
                       : "border-line bg-white text-slate-600 hover:bg-mist",
                   )}
                 >
@@ -235,8 +235,8 @@ export function ReportForm() {
             ) : null}
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-electric-soft p-3.5 text-[11px] leading-relaxed text-navy-muted">
-            <Info className="mt-0.5 size-3.5 shrink-0 text-electric" />
+          <div className="flex items-start gap-2 rounded-md border border-blue-100 bg-mist p-3.5 text-[11px] leading-relaxed text-navy-muted">
+            <Info className="mt-0.5 size-3.5 shrink-0 text-electric-dark" />
             <span>
               <span className="font-semibold text-navy">Prototype note:</span> this form
               does not send anything to Pricely. Submissions are saved locally in this
@@ -248,7 +248,7 @@ export function ReportForm() {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="submit"
-              className="h-10 gap-1.5 rounded-lg bg-electric px-5 text-sm font-semibold text-white hover:bg-electric-dark"
+              className="h-10 gap-1.5 rounded-lg bg-electric-dark px-5 text-sm font-semibold text-white hover:bg-electric-dark"
             >
               <Flag className="size-4" />
               Save report on this device
@@ -260,7 +260,7 @@ export function ReportForm() {
         </form>
       </section>
 
-      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <section className="rounded-lg border border-line bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -285,14 +285,14 @@ export function ReportForm() {
         </div>
 
         {!ready ? (
-          <div className="mt-4 h-20 animate-pulse rounded-xl border border-line bg-mist/60" />
+          <div className="mt-4 h-20 animate-pulse rounded-md border border-line bg-mist/60" />
         ) : reports.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-dashed border-line bg-mist/40 px-4 py-6 text-xs leading-relaxed text-slate-500">
+          <p className="mt-3 rounded-md border border-dashed border-line bg-mist/40 px-4 py-6 text-xs leading-relaxed text-slate-500">
             No reports saved in this browser yet. Anything you submit above will appear here
             so you can review it before a live backend is connected.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
+          <ul className="mt-3 divide-y divide-line rounded-md border border-line">
             {reports.map((report) => (
               <li key={report.id} className="p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">

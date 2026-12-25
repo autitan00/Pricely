@@ -66,12 +66,12 @@ export function TargetPriceAlert({
     <section
       aria-label={`Target price alert for ${name}`}
       className={cn(
-        "flex min-w-0 flex-col rounded-2xl border border-line bg-white",
+        "flex min-w-0 flex-col rounded-lg border border-line bg-white",
         variant === "compact" ? "p-3.5" : "p-4 sm:p-5",
       )}
     >
       <div className="flex items-start gap-2.5">
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-electric-soft text-electric">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-mist text-electric-dark">
           <BellRing className="size-4" />
         </span>
         <div className="min-w-0">
@@ -119,7 +119,7 @@ export function TargetPriceAlert({
             type="button"
             onClick={handleSave}
             disabled={!ready}
-            className="h-10 flex-1 gap-1.5 rounded-lg bg-electric px-4 text-xs font-semibold text-white hover:bg-electric-dark sm:flex-none"
+            className="h-10 flex-1 gap-1.5 rounded-lg bg-electric-dark px-4 text-xs font-semibold text-white hover:bg-electric-dark sm:flex-none"
           >
             {saved ? "Update target" : "Save target"}
           </Button>

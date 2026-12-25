@@ -16,8 +16,8 @@ export function InfoPage({
 }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <header className="rounded-2xl border border-line bg-white p-5 sm:p-7">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-electric">
+      <header className="rounded-lg border border-line bg-white p-5 sm:p-7">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
           {eyebrow}
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
@@ -42,7 +42,7 @@ export function InfoSection({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-line bg-white p-5 sm:p-6",
+        "rounded-lg border border-line bg-white p-5 sm:p-6",
         className,
       )}
     >
@@ -68,12 +68,12 @@ export function InfoNote({
       ? "border-amber-200 bg-amber-50 text-amber-900"
       : tone === "slate"
         ? "border-line bg-mist/60 text-slate-600"
-        : "border-blue-100 bg-electric-soft text-navy-muted";
+        : "border-blue-100 bg-mist text-navy-muted";
 
   return (
     <div
       className={cn(
-        "flex items-start gap-2 rounded-xl border px-4 py-3 text-[11px] leading-relaxed sm:text-xs",
+        "flex items-start gap-2 rounded-md border px-4 py-3 text-[11px] leading-relaxed sm:text-xs",
         toneClass,
       )}
     >

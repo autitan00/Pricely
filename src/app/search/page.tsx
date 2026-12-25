@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { LiveSearchResults } from "@/components/live-search-results";
 import { SearchBar } from "@/components/search-bar";
+import { parseSearchInput } from "@/lib/product-url";
 import { createMetadata } from "@/lib/seo";
 import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 
@@ -21,30 +22,37 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string; category?: string }>;
 }) {
   const { q = "", category = "" } = await searchParams;
-  const query = q.trim();
+  const parsed = parseSearchInput(q);
+  const query = parsed.kind === "url" ? parsed.query : q.trim();
+  const needsModel = parsed.kind === "url" && Boolean(parsed.needsModel);
 
   const heading = query
     ? `Results for “${query}”`
-    : category
-      ? `${category} comparisons`
-      : "All comparisons";
+    : needsModel
+      ? "Enter a model name"
+      : category
+        ? `${category} comparisons`
+        : "All comparisons";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="rounded-2xl border border-line bg-mist/60 p-5 sm:p-6">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-electric">
-          UAE · AED · Live price search
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="rounded-lg border border-line bg-white p-4 sm:p-5">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+          UAE · AED · Price search
         </p>
-        <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
           {heading}
         </h1>
         <p className="mt-1.5 text-sm text-slate-500">
-          {query
-            ? `Live UAE offers are fetched automatically and cached for ${PRICE_CACHE_TTL_HOURS} hours · every total includes shipping`
-            : "Browse the sample catalogue or search any product to fetch live UAE prices · every total includes shipping"}
+          {needsModel
+            ? parsed.message ??
+              "That link has no readable product name. Enter the model name instead."
+            : query
+              ? `Live UAE offers are fetched automatically and cached for ${PRICE_CACHE_TTL_HOURS} hours. Every total includes shipping.`
+              : "Search a product, part number or pasted store link. Every total includes shipping."}
         </p>
-        <div className="mt-4 max-w-2xl">
-          <SearchBar key={query} defaultValue={query} />
+        <div className="mt-4 w-full min-w-0 max-w-2xl">
+          <SearchBar key={q} defaultValue={q} />
         </div>
       </div>
 

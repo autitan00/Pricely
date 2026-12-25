@@ -6,9 +6,11 @@ import {
   wrapAffiliateUrl,
 } from "@/lib/affiliates/wrapLink";
 import { mockStores, productViews, storeMap } from "@/lib/mock-data";
+import { resolveSearchQuery } from "@/lib/product-url";
 import {
   PRICE_CACHE_TTL_HOURS,
   PRICE_CACHE_TTL_MS,
+  SERPAPI_MAX_STORE_PAGES,
 } from "@/lib/price-config";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type {
@@ -85,6 +87,53 @@ function toNumber(value: unknown): number {
     return Number.isFinite(parsed) ? parsed : 0;
   }
   return 0;
+}
+
+const TRACKING_PARAMS = /^(utm_.*|gclid|fbclid|msclkid|ref|ref_|tag|th|psc)$/i;
+
+/**
+ * Stable identity for a store product URL: lowercased host, no fragment, no
+ * tracking query params and no trailing slash. Used to dedupe the same offer
+ * when it appears on more than one store page.
+ */
+export function normalizeStoreUrl(value: string): string {
+  const clean = normalizeHttpUrl(value) ?? value.trim();
+  try {
+    const parsed = new URL(clean);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    const params = new URLSearchParams();
+    for (const [key, val] of parsed.searchParams.entries()) {
+      if (TRACKING_PARAMS.test(key)) continue;
+      params.append(key, val);
+    }
+    const query = params.toString();
+    const path = parsed.pathname.replace(/\/+$/, "") || "/";
+    return `${host}${path}${query ? `?${query}` : ""}`;
+  } catch {
+    return clean.toLowerCase().replace(/\/+$/, "");
+  }
+}
+
+function storeOfferKey(retailerName: string, url: string): string {
+  return `${retailerName.trim().toLowerCase()}|${normalizeStoreUrl(url)}`;
+}
+
+/** Merge offer lists, keeping the lowest total per retailer + normalized URL. */
+export function mergeLiveOffers(
+  existing: ParsedLiveOffer[],
+  incoming: ParsedLiveOffer[],
+): ParsedLiveOffer[] {
+  const merged = new Map<string, ParsedLiveOffer>();
+  for (const offer of [...existing, ...incoming]) {
+    const key = storeOfferKey(offer.retailerName, offer.productUrl);
+    const current = merged.get(key);
+    if (!current || offer.totalPriceAed < current.totalPriceAed) {
+      merged.set(key, offer);
+    }
+  }
+  return Array.from(merged.values()).sort(
+    (a, b) => a.totalPriceAed - b.totalPriceAed,
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -305,6 +354,8 @@ interface RawImmersiveProductResults {
   image?: string;
   thumbnail?: string;
   stores?: RawImmersiveStore[];
+  /** Present when SerpApi has another page of store offers for this product. */
+  stores_next_page_token?: string;
 }
 
 interface SerpApiSearchPayload {
@@ -334,6 +385,14 @@ export interface ParsedLiveResult {
   offers: ParsedLiveOffer[];
   /** Token used to fetch the exact product's stores, when one was available. */
   productToken: string | null;
+  /** Number of distinct store offers returned across all fetched pages. */
+  totalStores?: number;
+  /** True when SerpApi still had store pages beyond the configured limit. */
+  hasMoreStores?: boolean;
+  /** Pages of store offers that were combined (1 when only the first page). */
+  pagesFetched?: number;
+  /** Token for the next page of store offers, when one remains. */
+  nextPageToken?: string | null;
 }
 
 function extractPrice(item: { extracted_price?: number | string; price?: string }): number | null {
@@ -553,7 +612,7 @@ function parseShoppingResults(
     const condition = normalizeCondition(
       item.second_hand_condition ?? item.condition,
     );
-    const key = `${retailerName.toLowerCase()}|${Math.round(totalPriceAed * 100)}|${url}`;
+    const key = storeOfferKey(retailerName, url);
     if (seen.has(key)) continue;
     seen.add(key);
 
@@ -586,6 +645,9 @@ function parseShoppingResults(
     imageUrl,
     offers,
     productToken: null,
+    totalStores: offers.length,
+    hasMoreStores: false,
+    pagesFetched: 1,
   };
 }
 
@@ -636,7 +698,7 @@ export function parseImmersiveProduct(
     const totalPriceAed =
       rawTotal > 0 && rawTotal >= basePriceAed ? round2(rawTotal) : computedTotal;
 
-    const key = `${retailerName.toLowerCase()}|${Math.round(totalPriceAed * 100)}|${url}`;
+    const key = storeOfferKey(retailerName, url);
     if (seen.has(key)) continue;
     seen.add(key);
 
@@ -659,6 +721,12 @@ export function parseImmersiveProduct(
     (typeof product.thumbnail === "string" && product.thumbnail) ||
     null;
 
+  const nextPageToken =
+    typeof product.stores_next_page_token === "string" &&
+    product.stores_next_page_token.trim()
+      ? product.stores_next_page_token.trim()
+      : null;
+
   return {
     title: (
       (typeof product.title === "string" && product.title.trim()) ||
@@ -670,6 +738,7 @@ export function parseImmersiveProduct(
         : null,
     offers,
     productToken: null,
+    nextPageToken,
   };
 }
 
@@ -726,6 +795,8 @@ export async function fetchLiveUaePrices(
       imageUrl: null,
       offers: [],
       productToken: null,
+      totalStores: 0,
+      hasMoreStores: false,
     };
   }
 
@@ -743,27 +814,66 @@ export async function fetchLiveUaePrices(
   }
 
   let best: ParsedLiveResult | null = null;
+  const maxStorePages = SERPAPI_MAX_STORE_PAGES;
   for (const candidate of candidates) {
     try {
-      const immersivePayload = await fetchSerpApiJson<SerpApiImmersivePayload>({
-        engine: "google_immersive_product",
-        page_token: candidate.token,
-        more_stores: "true",
-        gl: "ae",
-        hl: "en",
-        api_key: apiKey,
-      });
+      /* Page 1 uses the shopping token; every later page needs BOTH
+       * `page_token` (the original product token) and `next_page_token`. */
+      let combined: ParsedLiveResult | null = null;
+      let nextToken: string | null = null;
+      let pagesFetched = 0;
 
-      const parsed = parseImmersiveProduct(immersivePayload, query);
+      for (let page = 1; page <= maxStorePages; page += 1) {
+        const params: Record<string, string> = {
+          engine: "google_immersive_product",
+          page_token: candidate.token,
+          more_stores: "true",
+          gl: "ae",
+          hl: "en",
+          api_key: apiKey,
+        };
+        if (page > 1 && nextToken) params.next_page_token = nextToken;
+
+        let immersivePayload: SerpApiImmersivePayload;
+        try {
+          immersivePayload = await fetchSerpApiJson<SerpApiImmersivePayload>(params);
+        } catch {
+          // Keep whatever earlier pages returned; a failed later page is not fatal.
+          break;
+        }
+
+        const parsedPage = parseImmersiveProduct(immersivePayload, query);
+        pagesFetched = page;
+        if (!combined) {
+          combined = { ...parsedPage };
+        } else {
+          const base: ParsedLiveResult = combined;
+          combined = {
+            ...base,
+            offers: mergeLiveOffers(base.offers, parsedPage.offers),
+            imageUrl: base.imageUrl ?? parsedPage.imageUrl,
+          };
+        }
+
+        nextToken = parsedPage.nextPageToken ?? null;
+        if (!nextToken) break;
+      }
+
+      if (!combined) continue;
+
       const withTitle: ParsedLiveResult = {
-        ...parsed,
+        ...combined,
         title:
-          parsed.title === humanizeQuery(query) &&
+          combined.title === humanizeQuery(query) &&
           typeof candidate.result.title === "string" &&
           candidate.result.title.trim()
             ? candidate.result.title.trim().slice(0, 160)
-            : parsed.title,
+            : combined.title,
         productToken: candidate.token,
+        totalStores: combined.offers.length,
+        hasMoreStores: Boolean(nextToken),
+        pagesFetched,
+        nextPageToken: nextToken,
       };
 
       if (!best || withTitle.offers.length > best.offers.length) {
@@ -1374,7 +1484,8 @@ export function buildFallbackResponse(
 /* -------------------------------------------------------------------------- */
 
 export async function getComparison(rawQuery: string): Promise<CompareResponse> {
-  const query = rawQuery.trim().replace(/\s+/g, " ");
+  const resolved = resolveSearchQuery(rawQuery);
+  const query = resolved.trim().replace(/\s+/g, " ");
   const queryNormalized = normalizeQuery(query);
 
   if (!queryNormalized) {
@@ -1547,6 +1658,8 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
           fetchedAt: persisted.fetchedAt,
           history: persisted.history,
           priceChange: persisted.priceChange,
+          totalStores: persisted.offers.length,
+          hasMoreStores: parsed.hasMoreStores,
         };
       }
       fallbackReasons.push("Live results could not be cached in Supabase");
@@ -1583,5 +1696,7 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
     fetchedAt,
     history: [],
     priceChange: null,
+    totalStores: offers.length,
+    hasMoreStores: parsed.hasMoreStores,
   };
 }

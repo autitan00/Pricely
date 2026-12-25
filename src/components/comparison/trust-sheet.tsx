@@ -103,7 +103,7 @@ export function TrustSheet({
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md">
           <SheetHeader className="border-b border-line px-6 pb-5 pt-6 text-left">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
               <ShieldCheck className="size-4" />
               ShopTrust verification
             </div>
@@ -117,7 +117,7 @@ export function TrustSheet({
           </SheetHeader>
 
           <div className="space-y-6 px-6 py-6">
-            <div className="rounded-xl border border-line bg-white p-4">
+            <div className="rounded-md border border-line bg-white p-4">
               <div className="flex items-center gap-3">
                 <StoreLogo store={store} className="size-12" />
                 <div className="min-w-0 flex-1">
@@ -127,7 +127,7 @@ export function TrustSheet({
                   </p>
                   <p className="truncate text-[11px] text-slate-400">{seller.fulfilment}</p>
                 </div>
-                <span className="shrink-0 rounded-full border border-blue-100 bg-electric-soft px-2 py-0.5 text-[10px] font-semibold text-electric">
+                <span className="shrink-0 rounded-full border border-blue-100 bg-mist px-2 py-0.5 text-[10px] font-semibold text-electric-dark">
                   Live listing
                 </span>
               </div>
@@ -154,7 +154,7 @@ export function TrustSheet({
               </h3>
               <ol className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-600">
                 <li className="flex gap-2 rounded-lg border border-line bg-white p-3">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-electric-soft text-[10px] font-semibold text-electric">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-mist text-[10px] font-semibold text-electric-dark">
                     1
                   </span>
                   <span>
@@ -164,7 +164,7 @@ export function TrustSheet({
                   </span>
                 </li>
                 <li className="flex gap-2 rounded-lg border border-line bg-white p-3">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-electric-soft text-[10px] font-semibold text-electric">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-mist text-[10px] font-semibold text-electric-dark">
                     2
                   </span>
                   <span>
@@ -173,7 +173,7 @@ export function TrustSheet({
                   </span>
                 </li>
                 <li className="flex gap-2 rounded-lg border border-line bg-white p-3">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-electric-soft text-[10px] font-semibold text-electric">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-mist text-[10px] font-semibold text-electric-dark">
                     3
                   </span>
                   <span>
@@ -185,8 +185,8 @@ export function TrustSheet({
               </ol>
             </div>
 
-            <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft p-3 text-[11px] leading-relaxed text-navy-muted">
-              <Globe2 className="mt-0.5 size-3.5 shrink-0 text-electric" />
+            <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-mist p-3 text-[11px] leading-relaxed text-navy-muted">
+              <Globe2 className="mt-0.5 size-3.5 shrink-0 text-electric-dark" />
               <span>
                 <span className="font-semibold text-navy">Trustpilot search link:</span>{" "}
                 <span className="break-all">{trustpilotUrl}</span>
@@ -195,7 +195,7 @@ export function TrustSheet({
           </div>
 
           <div className="mt-auto space-y-2 border-t border-line bg-mist/50 px-6 py-4">
-            <Button asChild className="w-full gap-2 bg-electric text-white hover:bg-electric-dark">
+            <Button asChild className="w-full gap-2 bg-electric-dark text-white hover:bg-electric-dark">
               <a href={trustpilotUrl} target="_blank" rel="noopener noreferrer">
                 Verify {store.name} on Trustpilot <ExternalLink className="size-4" />
               </a>
@@ -227,7 +227,7 @@ export function TrustSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md">
         <SheetHeader className="border-b border-line px-6 pb-5 pt-6 text-left">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
             <ShieldCheck className="size-4" />
             ShopTrust verification
           </div>
@@ -241,14 +241,14 @@ export function TrustSheet({
         </SheetHeader>
 
         <div className="space-y-6 px-6 py-6">
-          <div className="rounded-xl border border-line bg-white p-4">
+          <div className="rounded-md border border-line bg-white p-4">
             <div className="flex items-center gap-3">
               <StoreLogo store={store} className="size-12" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <p className="truncate text-sm font-semibold text-navy">{store.name}</p>
                   {seller.verified ? (
-                    <BadgeCheck className="size-4 shrink-0 text-electric" />
+                    <BadgeCheck className="size-4 shrink-0 text-electric-dark" />
                   ) : null}
                 </div>
                 <p className="truncate text-xs text-slate-500">
@@ -344,7 +344,7 @@ export function TrustSheet({
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line">
                       <div
-                        className="h-full rounded-full bg-electric"
+                        className="h-full rounded-full bg-electric-dark"
                         style={{ width: `${value}%` }}
                       />
                     </div>
@@ -358,7 +358,7 @@ export function TrustSheet({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-line bg-white p-3.5">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-navy">
-                <BadgeCheck className="size-3.5 text-electric" />
+                <BadgeCheck className="size-3.5 text-electric-dark" />
                 Business reputation
               </p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
@@ -368,7 +368,7 @@ export function TrustSheet({
             </div>
             <div className="rounded-lg border border-line bg-white p-3.5">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-navy">
-                <ShieldCheck className="size-3.5 text-electric" />
+                <ShieldCheck className="size-3.5 text-electric-dark" />
                 Product authenticity
               </p>
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
@@ -378,8 +378,8 @@ export function TrustSheet({
             </div>
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-electric-soft p-3 text-[11px] leading-relaxed text-navy-muted">
-            <Info className="mt-0.5 size-3.5 shrink-0 text-electric" />
+          <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-mist p-3 text-[11px] leading-relaxed text-navy-muted">
+            <Info className="mt-0.5 size-3.5 shrink-0 text-electric-dark" />
             <span>
               <span className="font-semibold text-navy">Prototype note:</span> this score is
               illustrative sample data. No Trustpilot or retailer API is queried, and no live
@@ -389,7 +389,7 @@ export function TrustSheet({
         </div>
 
         <div className="mt-auto space-y-2 border-t border-line bg-mist/50 px-6 py-4">
-          <Button asChild className="w-full gap-2 bg-electric text-white hover:bg-electric-dark">
+          <Button asChild className="w-full gap-2 bg-electric-dark text-white hover:bg-electric-dark">
             <a href={trustpilotUrl} target="_blank" rel="noopener noreferrer">
               {trustpilotIsSearch ? "Verify on Trustpilot" : "View Trustpilot profile"}{" "}
               <ExternalLink className="size-4" />

@@ -22,7 +22,7 @@ export default function WishlistPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
             <Heart className="size-3.5" />
             Saved comparisons
           </p>
@@ -58,7 +58,7 @@ export default function WishlistPage() {
           {[0, 1, 2].map((index) => (
             <div
               key={index}
-              className="h-[380px] animate-pulse rounded-2xl border border-line bg-mist/60"
+              className="h-[380px] animate-pulse rounded-lg border border-line bg-mist/60"
             />
           ))}
         </div>
@@ -77,8 +77,8 @@ export default function WishlistPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-8 rounded-2xl border border-dashed border-line bg-white px-6 py-16 text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-full bg-electric-soft text-electric">
+        <div className="mt-8 rounded-lg border border-dashed border-line bg-white px-6 py-16 text-center">
+          <span className="mx-auto grid size-14 place-items-center rounded-full bg-mist text-electric-dark">
             <Heart className="size-7" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-navy">
@@ -90,7 +90,7 @@ export default function WishlistPage() {
           </p>
           <Button
             asChild
-            className="mt-5 gap-2 bg-electric text-white hover:bg-electric-dark"
+            className="mt-5 gap-2 bg-electric-dark text-white hover:bg-electric-dark"
           >
             <Link href="/search">
               Browse comparisons <ArrowRight className="size-4" />
@@ -100,8 +100,8 @@ export default function WishlistPage() {
       )}
 
       {ready && saved.length > 0 ? (
-        <div className="mt-6 flex items-center gap-2 rounded-xl border border-line bg-mist/50 px-4 py-3 text-[11px] text-slate-500">
-          <Heart className="size-3.5 text-electric" />
+        <div className="mt-6 flex items-center gap-2 rounded-md border border-line bg-mist/50 px-4 py-3 text-[11px] text-slate-500">
+          <Heart className="size-3.5 text-electric-dark" />
           Saved models and target price alerts are stored in this browser only. Sample
           prices are for demonstration; automatic email and push alerts will activate once
           user accounts are connected.

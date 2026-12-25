@@ -12,8 +12,8 @@ export function ComparisonSkeleton() {
         <Skeleton className="h-3 w-28" />
       </div>
 
-      <div className="mt-4 grid gap-7 rounded-2xl border border-line bg-white p-5 sm:p-7 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-9">
-        <Skeleton className="aspect-[4/3] w-full rounded-xl sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[320px]" />
+      <div className="mt-4 grid gap-7 rounded-lg border border-line bg-white p-5 sm:p-7 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-9">
+        <Skeleton className="aspect-[4/3] w-full rounded-md sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[320px]" />
         <div>
           <div className="flex gap-2">
             <Skeleton className="h-5 w-20 rounded-full" />
@@ -29,7 +29,7 @@ export function ComparisonSkeleton() {
             <Skeleton className="h-6 w-28 rounded-full" />
             <Skeleton className="h-6 w-20 rounded-full" />
           </div>
-          <div className="mt-6 flex items-end justify-between gap-4 rounded-xl border border-line bg-mist/60 p-4">
+          <div className="mt-6 flex items-end justify-between gap-4 rounded-md border border-line bg-mist/60 p-4">
             <div>
               <Skeleton className="h-3 w-32" />
               <Skeleton className="mt-2 h-9 w-40" />
@@ -52,7 +52,7 @@ export function ComparisonSkeleton() {
           <Skeleton className="h-6 w-36 rounded-full" />
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="mt-4 overflow-hidden rounded-lg border border-line bg-white">
           <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">
             <Skeleton className="h-9 w-52 rounded-lg" />
             <Skeleton className="h-9 w-32 rounded-lg" />

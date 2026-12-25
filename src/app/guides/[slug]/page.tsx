@@ -85,9 +85,9 @@ export default async function GuidePage({
         <span className="truncate text-slate-400">{guide.title}</span>
       </nav>
 
-      <header className="mt-4 rounded-2xl border border-line bg-white p-5 sm:p-7">
+      <header className="mt-4 rounded-lg border border-line bg-white p-5 sm:p-7">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-electric-soft px-2.5 py-1 text-[11px] font-semibold text-electric">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-mist px-2.5 py-1 text-[11px] font-semibold text-electric-dark">
             <Icon className="size-3.5" />
             {guide.category}
           </span>
@@ -107,8 +107,8 @@ export default async function GuidePage({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <article className="min-w-0">
-          <section className="rounded-2xl border border-blue-100 bg-electric-soft p-5">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric">
+          <section className="rounded-lg border border-blue-100 bg-mist p-5">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
               <BadgeCheck className="size-3.5" />
               Key takeaways
             </p>
@@ -118,7 +118,7 @@ export default async function GuidePage({
                   key={takeaway}
                   className="flex items-start gap-2 text-xs leading-relaxed text-navy-muted sm:text-sm"
                 >
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
                   <span>{takeaway}</span>
                 </li>
               ))}
@@ -129,7 +129,7 @@ export default async function GuidePage({
             {guide.sections.map((section) => (
               <section
                 key={section.heading}
-                className="rounded-2xl border border-line bg-white p-5 sm:p-6"
+                className="rounded-lg border border-line bg-white p-5 sm:p-6"
               >
                 <h2 className="text-lg font-semibold tracking-tight text-navy sm:text-xl">
                   {section.heading}
@@ -141,13 +141,13 @@ export default async function GuidePage({
                 </div>
 
                 {section.bullets ? (
-                  <ul className="mt-4 space-y-2 rounded-xl border border-line bg-mist/50 p-4">
+                  <ul className="mt-4 space-y-2 rounded-md border border-line bg-mist/50 p-4">
                     {section.bullets.map((bullet) => (
                       <li
                         key={bullet}
                         className="flex items-start gap-2 text-xs leading-relaxed text-slate-600 sm:text-sm"
                       >
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric" />
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-electric-dark" />
                         <span>{bullet}</span>
                       </li>
                     ))}
@@ -155,7 +155,7 @@ export default async function GuidePage({
                 ) : null}
 
                 {section.callout ? (
-                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900 sm:text-sm">
+                  <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900 sm:text-sm">
                     <p className="font-semibold">{section.callout.title}</p>
                     <p className="mt-1">{section.callout.body}</p>
                   </div>
@@ -164,8 +164,8 @@ export default async function GuidePage({
             ))}
           </div>
 
-          <div className="mt-5 flex items-start gap-2 rounded-xl border border-line bg-mist/60 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
-            <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-electric" />
+          <div className="mt-5 flex items-start gap-2 rounded-md border border-line bg-mist/60 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
+            <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-electric-dark" />
             <p>
               <span className="font-semibold text-navy">General guidance only:</span> this
               article is shopping education, not legal, tax or financial advice. Final
@@ -176,8 +176,8 @@ export default async function GuidePage({
         </article>
 
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-          <section className="rounded-2xl border border-line bg-white p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-electric">
+          <section className="rounded-lg border border-line bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
               Put it into practice
             </p>
             <h2 className="mt-1.5 text-sm font-semibold text-navy">
@@ -189,7 +189,7 @@ export default async function GuidePage({
             </p>
             <Button
               asChild
-              className="mt-3 h-9 w-full gap-1.5 rounded-lg bg-electric text-xs font-semibold text-white hover:bg-electric-dark"
+              className="mt-3 h-9 w-full gap-1.5 rounded-lg bg-electric-dark text-xs font-semibold text-white hover:bg-electric-dark"
             >
               <Link href="/search">
                 Compare prices <ArrowRight className="size-3.5" />
@@ -197,8 +197,8 @@ export default async function GuidePage({
             </Button>
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-electric">
+          <section className="rounded-lg border border-line bg-white p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-electric-dark">
               Not sure about a store?
             </p>
             <h2 className="mt-1.5 text-sm font-semibold text-navy">
@@ -221,7 +221,7 @@ export default async function GuidePage({
           </section>
 
           {related.length > 0 ? (
-            <section className="rounded-2xl border border-line bg-mist/60 p-4">
+            <section className="rounded-lg border border-line bg-mist/60 p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 Keep reading
               </p>
@@ -230,9 +230,9 @@ export default async function GuidePage({
                   <li key={item.slug}>
                     <Link
                       href={`/guides/${item.slug}`}
-                      className="group flex items-start gap-2 text-xs font-medium leading-snug text-navy transition-colors hover:text-electric"
+                      className="group flex items-start gap-2 text-xs font-medium leading-snug text-navy transition-colors hover:text-electric-dark"
                     >
-                      <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-electric" />
+                      <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-electric-dark" />
                       <span>{item.title}</span>
                     </Link>
                   </li>
@@ -243,7 +243,7 @@ export default async function GuidePage({
 
           <Link
             href="/guides"
-            className="inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-electric hover:text-electric-dark"
+            className="inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-electric-dark hover:text-electric-dark"
           >
             ← All shopping guides
           </Link>

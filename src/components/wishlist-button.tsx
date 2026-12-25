@@ -38,8 +38,8 @@ export function WishlistButton({
         aria-label={saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
         aria-pressed={saved}
         className={cn(
-          "grid size-9 place-items-center rounded-full border border-line bg-white/90 text-slate-500 shadow-sm backdrop-blur transition-colors hover:border-electric/30 hover:text-electric",
-          saved && "border-electric/30 text-electric",
+          "grid size-9 place-items-center rounded-full border border-line bg-white/90 text-slate-500 transition-colors hover:border-electric/30 hover:text-electric-dark",
+          saved && "border-electric/30 text-electric-dark",
           className,
         )}
       >
@@ -55,12 +55,12 @@ export function WishlistButton({
       variant="outline"
       className={cn(
         "h-10 gap-2 rounded-lg border-line bg-white px-4 text-sm font-medium text-navy shadow-none hover:bg-mist",
-        saved && "border-electric/30 bg-electric-soft text-electric hover:bg-electric-soft",
+        saved && "border-electric/30 bg-mist text-electric-dark hover:bg-mist",
         className,
       )}
       aria-pressed={saved}
     >
-      <Heart className={cn("size-4", saved && "fill-electric text-electric")} />
+      <Heart className={cn("size-4", saved && "fill-electric text-electric-dark")} />
       {saved ? "Saved to Wishlist" : "Save to Wishlist"}
     </Button>
   );
