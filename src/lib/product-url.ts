@@ -186,6 +186,18 @@ export function parseSearchInput(rawValue: string): ParsedSearchInput {
   const raw = rawValue.trim();
   if (!raw) return { kind: "query", query: "", raw: "" };
 
+  // Reject non-web schemes outright (javascript:, data:, file:, mailto:, …)
+  // instead of treating them as a search phrase.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) && !/^https?:\/\//i.test(raw)) {
+    return {
+      kind: "url",
+      query: "",
+      raw,
+      needsModel: true,
+      message: "Only standard web links are supported. Enter the model name instead.",
+    };
+  }
+
   if (!looksLikeUrl(raw)) {
     return { kind: "query", query: raw, raw };
   }

@@ -9,7 +9,7 @@ export function PrototypeBanner() {
   return (
     <div className="border-t border-line bg-mist">
       <div className="mx-auto flex w-full max-w-6xl items-start gap-2 px-4 py-3 sm:items-center sm:px-6">
-        <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400 sm:mt-0" />
+        <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500 sm:mt-0" />
         <p className="text-xs leading-relaxed text-slate-500">
           <span className="font-medium text-navy">Sample data notice:</span> unlabelled
           prices and seller scores are demonstration data. Live UAE results are labelled,
@@ -92,7 +92,7 @@ export function SiteFooter() {
                   <span>
                     {name} · {currency}
                   </span>
-                  <span className="text-[10px] uppercase tracking-wide text-slate-400">
+                  <span className="text-[10px] uppercase tracking-wide text-slate-500">
                     Soon
                   </span>
                 </li>
@@ -148,7 +148,7 @@ export function SiteFooter() {
           </Link>
         </div>
 
-        <div className="mt-5 flex flex-col gap-2 border-t border-line pt-5 text-[11px] text-slate-400 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="mt-5 flex flex-col gap-2 border-t border-line pt-5 text-[11px] text-slate-500 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <p className="max-w-3xl leading-relaxed">
             <span className="font-medium text-slate-500">Photography:</span>{" "}
             <Link

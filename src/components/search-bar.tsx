@@ -152,7 +152,7 @@ export function SearchBar({
         >
           <Search
             className={cn(
-              "shrink-0 text-slate-400",
+              "shrink-0 text-slate-500",
               isLarge ? "size-5" : "size-4",
             )}
           />
@@ -183,7 +183,7 @@ export function SearchBar({
             placeholder={placeholder}
             aria-label="Search products"
             className={cn(
-              "min-w-0 flex-1 bg-transparent text-navy outline-none placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden",
+              "min-w-0 flex-1 bg-transparent text-navy outline-none placeholder:text-slate-500 [&::-webkit-search-cancel-button]:hidden",
               isLarge ? "text-base" : "text-sm",
             )}
           />
@@ -197,7 +197,7 @@ export function SearchBar({
                 setOpen(true);
               }}
               aria-label="Clear search"
-              className="grid size-6 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-mist hover:text-navy"
+              className="grid size-6 shrink-0 place-items-center rounded-full text-slate-500 transition-colors hover:bg-mist hover:text-navy"
             >
               <X className="size-4" />
             </button>
@@ -291,7 +291,7 @@ export function SearchBar({
               )}
             </p>
             {!isPastedUrl ? (
-              <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
                 Sample suggestions
               </span>
             ) : null}

@@ -141,7 +141,7 @@ export function ReportIssueDialog({
                   htmlFor="report-details"
                   className="text-xs font-semibold text-navy"
                 >
-                  Details <span className="font-normal text-slate-400">(optional)</span>
+                  Details <span className="font-normal text-slate-500">(optional)</span>
                 </label>
                 <Textarea
                   id="report-details"

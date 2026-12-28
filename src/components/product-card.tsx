@@ -101,7 +101,7 @@ export function ProductCard({
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <WarrantyBadge warranty={best.warrantyType} compact />
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-500">
               Best at {best.shopTrust.sellerName}
             </span>
           </div>

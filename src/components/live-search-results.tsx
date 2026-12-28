@@ -71,7 +71,7 @@ function CategoryPills({
       ))}
       <Badge
         variant="outline"
-        className="ml-auto border-line bg-white text-[10px] font-medium text-slate-400"
+        className="ml-auto border-line bg-white text-[10px] font-medium text-slate-500"
       >
         Ranked by lowest total
       </Badge>
@@ -131,7 +131,7 @@ function EmptyState({
   const clearHref = params.toString() ? `/search?${params.toString()}` : "/search";
   return (
     <div className="mt-6 rounded-lg border border-dashed border-line bg-white px-6 py-16 text-center">
-      <span className="mx-auto grid size-12 place-items-center rounded-full bg-mist text-slate-400">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-mist text-slate-500">
         <SearchX className="size-6" />
       </span>
       <h2 className="mt-4 text-base font-semibold text-navy">{title}</h2>
@@ -186,7 +186,7 @@ function LiveOffersPreview({
               href={href}
               className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-mist/60"
             >
-              <span className="w-5 shrink-0 text-center text-[11px] font-semibold text-slate-400">
+              <span className="w-5 shrink-0 text-center text-[11px] font-semibold text-slate-500">
                 {index + 1}
               </span>
               <StoreLogo store={offer.store} className="size-9" />
@@ -204,7 +204,7 @@ function LiveOffersPreview({
                     {offer.condition}
                   </span>
                   <WarrantyBadge warranty={offer.warrantyType} compact />
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-500">
                     {offer.shippingAed === 0
                       ? "Free shipping"
                       : `+ ${shippingLabel(offer.shippingAed)} shipping`}
@@ -215,7 +215,7 @@ function LiveOffersPreview({
                 <p className="text-sm font-semibold tabular-nums text-navy">
                   {formatAED(totalCost(offer))}
                 </p>
-                <p className="text-[10px] text-slate-400">total</p>
+                <p className="text-[10px] text-slate-500">total</p>
               </div>
             </Link>
           </li>
@@ -371,7 +371,7 @@ export function LiveSearchResults({
     <>
       <CategoryPills query={query} category={category} />
       <div className="mt-4 flex items-start gap-2 rounded-md border border-line bg-mist/60 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
-        <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+        <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500" />
         <span>
           <span className="font-semibold text-navy">Sample demo data.</span>{" "}
           {requestFailed

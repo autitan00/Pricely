@@ -50,7 +50,7 @@ function HistoryTooltip({
       <p className="mt-0.5 font-semibold tabular-nums text-navy">
         {formatAED(point.price)}
       </p>
-      <p className="mt-0.5 text-[10px] text-slate-400">
+      <p className="mt-0.5 text-[10px] text-slate-500">
         {sample ? "Illustrative sample" : "Recorded live snapshot"}
       </p>
     </div>
@@ -260,7 +260,7 @@ export function PriceHistoryCard({
               {changeLabel}
             </span>
             {mode === "sample" ? (
-              <span className="inline-flex items-center gap-1 text-slate-400">
+              <span className="inline-flex items-center gap-1 text-slate-500">
                 <Info className="size-3" />
                 Illustrative only — not recorded market prices
               </span>

@@ -191,7 +191,7 @@ export function ReportForm() {
               className="text-xs font-semibold text-navy"
             >
               Store, product or link{" "}
-              <span className="font-normal text-slate-400">(optional)</span>
+              <span className="font-normal text-slate-500">(optional)</span>
             </label>
             <Input
               id="report-reference"
@@ -208,7 +208,7 @@ export function ReportForm() {
               <label htmlFor="report-details" className="text-xs font-semibold text-navy">
                 What&apos;s wrong?
               </label>
-              <span className="text-[10px] tabular-nums text-slate-400">
+              <span className="text-[10px] tabular-nums text-slate-500">
                 {details.length}/1000
               </span>
             </div>
@@ -253,7 +253,7 @@ export function ReportForm() {
               <Flag className="size-4" />
               Save report on this device
             </Button>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-500">
               No account needed · stored locally
             </span>
           </div>
@@ -299,7 +299,7 @@ export function ReportForm() {
                   <span className="rounded-full border border-line bg-mist px-2 py-0.5 text-[10px] font-semibold text-navy">
                     {report.type}
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-500">
                     {dateFormatter.format(new Date(report.createdAt))} GST
                   </span>
                 </div>
@@ -317,7 +317,7 @@ export function ReportForm() {
         )}
 
         <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
-          <Info className="mt-0.5 size-3 shrink-0 text-slate-400" />
+          <Info className="mt-0.5 size-3 shrink-0 text-slate-500" />
           These reports stay in this browser and are never uploaded. Clearing site data or
           using the button above removes them.
         </p>

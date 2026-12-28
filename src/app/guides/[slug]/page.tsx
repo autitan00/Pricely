@@ -82,7 +82,7 @@ export default async function GuidePage({
           Shopping Guides
         </Link>
         <ChevronRight className="size-3 shrink-0 text-slate-300" />
-        <span className="truncate text-slate-400">{guide.title}</span>
+        <span className="truncate text-slate-500">{guide.title}</span>
       </nav>
 
       <header className="mt-4 rounded-lg border border-line bg-white p-5 sm:p-7">
@@ -91,11 +91,11 @@ export default async function GuidePage({
             <Icon className="size-3.5" />
             {guide.category}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
             <Clock className="size-3.5" />
             {guide.readMinutes} min read
           </span>
-          <span className="text-[11px] text-slate-400">Updated {guide.updated}</span>
+          <span className="text-[11px] text-slate-500">Updated {guide.updated}</span>
         </div>
         <h1 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-navy sm:text-[2rem]">
           {guide.title}

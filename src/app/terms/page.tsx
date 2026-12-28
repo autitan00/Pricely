@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
+import { PRICE_CACHE_TTL_LABEL } from "@/lib/price-config";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -30,7 +31,7 @@ export default function TermsPage() {
       <InfoSection title="Prices, stock and availability">
         <p>
           Prices shown on Pricely — including live UAE prices fetched from Google Shopping
-          and cached for up to six hours — are for comparison only. They can change at any
+          and cached for up to {PRICE_CACHE_TTL_LABEL} — are for comparison only. They can change at any
           time and may not include final delivery charges, duties, payment fees or
           promotions available only on the retailer&apos;s checkout page.
         </p>
@@ -80,9 +81,9 @@ export default function TermsPage() {
 
       <InfoSection title="Affiliate links">
         <p>
-          Some outbound retailer links may be affiliate links in future, meaning Pricely may
-          earn a commission at no extra cost to you. Commission never affects ranking. See
-          the{" "}
+          Outbound retailer links may be affiliate links when an affiliate program is
+          configured, meaning Pricely may earn a commission at no extra cost to you.
+          Commission never affects ranking. See the{" "}
           <Link
             href="/affiliate-disclosure"
             className="font-semibold text-electric-dark hover:underline"

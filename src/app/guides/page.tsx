@@ -57,7 +57,7 @@ export default function GuidesPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={guide.coverImage}
-                  alt=""
+                  alt={`Cover illustration for the guide: ${guide.title}`}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
@@ -89,7 +89,7 @@ export default function GuidesPage() {
                   {guide.excerpt}
                 </p>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
                     <Clock className="size-3.5" />
                     {guide.readMinutes} min read
                   </span>

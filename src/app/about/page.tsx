@@ -98,16 +98,17 @@ export default function AboutPage() {
           locally until accounts are connected.
         </p>
         <p>
-          Affiliate wrapper code exists but no affiliate programs or ads are live in this
-          build. If that changes, the{" "}
+          Outbound retailer links are only tagged when an affiliate program is configured,
+          and there are no ads or paid placements in this build. If an affiliate program is
+          connected, the{" "}
           <Link
             href="/affiliate-disclosure"
             className="font-semibold text-electric-dark hover:underline"
           >
             affiliate disclosure
           </Link>{" "}
-          explains exactly how it works. Prices, stock and warranties are always confirmed
-          on the retailer&apos;s site before purchase.
+          explains exactly how it works — commissions never affect ranking. Prices, stock
+          and warranties are always confirmed on the retailer&apos;s site before purchase.
         </p>
       </InfoSection>
 

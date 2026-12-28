@@ -93,7 +93,7 @@ export function TargetPriceAlert({
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <div className="relative min-w-0 flex-1">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500">
             AED
           </span>
           <Input
@@ -111,7 +111,7 @@ export function TargetPriceAlert({
             placeholder={String(Math.max(1, Math.round(currentPrice * 0.95)))}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `target-error-${slug}` : undefined}
-            className="h-10 border-line bg-white pl-11 pr-3 text-sm tabular-nums text-navy shadow-none placeholder:text-slate-400 focus-visible:border-electric"
+            className="h-10 border-line bg-white pl-11 pr-3 text-sm tabular-nums text-navy shadow-none placeholder:text-slate-500 focus-visible:border-electric"
           />
         </div>
         <div className="flex shrink-0 gap-2">
@@ -161,7 +161,7 @@ export function TargetPriceAlert({
       ) : null}
 
       <p className="mt-2.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
-        <Info className="mt-0.5 size-3 shrink-0 text-slate-400" />
+        <Info className="mt-0.5 size-3 shrink-0 text-slate-500" />
         <span>
           <span className="font-semibold text-slate-600">Prototype note:</span> automatic
           email and push alerts are not connected yet. Your target is stored in this browser

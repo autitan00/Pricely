@@ -444,9 +444,29 @@ function isGoogleHost(hostname: string): boolean {
   );
 }
 
+const SEARCH_PAGE_PATH =
+  /(?:^|\/)(?:search|catalogsearch|results|collections?|category|categories|s)(?:\/|$)/i;
+
+function isMerchantSearchPage(parsed: URL): boolean {
+  if (/^\/shopping/i.test(parsed.pathname)) return true;
+  if (SEARCH_PAGE_PATH.test(parsed.pathname)) return true;
+  const hasQueryKeyword = ["q", "k", "query", "search"].some((key) =>
+    parsed.searchParams.has(key),
+  );
+  if (!hasQueryKeyword) return false;
+  // A product detail path may legitimately carry a query string; only reject
+  // keyword searches that are not anchored to a product page.
+  const looksLikeProductPath =
+    /(?:^|\/)(?:dp|gp\/product|p|product|products|item|prod)(?:\/|$)/i.test(
+      parsed.pathname,
+    );
+  return !looksLikeProductPath;
+}
+
 /**
  * Accept only an HTTPS merchant product URL. Google Shopping redirect pages
- * are rejected so a live offer never points at a portal search page.
+ * and merchant search/category pages are rejected so a live offer never points
+ * at a portal search page.
  */
 function toDirectMerchantUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -455,7 +475,7 @@ function toDirectMerchantUrl(value: unknown): string | null {
   try {
     const parsed = new URL(normalized);
     if (isGoogleHost(parsed.hostname)) return null;
-    if (/^\/shopping/i.test(parsed.pathname)) return null;
+    if (isMerchantSearchPage(parsed)) return null;
     return normalized;
   } catch {
     return null;

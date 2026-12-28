@@ -125,7 +125,7 @@ export function TrustSheet({
                   <p className="truncate text-xs text-slate-500">
                     Seller: {seller.sellerName}
                   </p>
-                  <p className="truncate text-[11px] text-slate-400">{seller.fulfilment}</p>
+                  <p className="truncate text-[11px] text-slate-500">{seller.fulfilment}</p>
                 </div>
                 <span className="shrink-0 rounded-full border border-blue-100 bg-mist px-2 py-0.5 text-[10px] font-semibold text-electric-dark">
                   Live listing
@@ -213,7 +213,7 @@ export function TrustSheet({
                 {destination.label} <ExternalLink className="size-4" />
               </a>
             </Button>
-            <p className="pt-1 text-center text-[10px] text-slate-400">
+            <p className="pt-1 text-center text-[10px] text-slate-500">
               Trustpilot opens a search for “{seller.sellerName}” · retailer link opens in a
               new tab
             </p>
@@ -254,7 +254,7 @@ export function TrustSheet({
                 <p className="truncate text-xs text-slate-500">
                   Seller: {seller.sellerName} · since {seller.sinceYear}
                 </p>
-                <p className="truncate text-[11px] text-slate-400">{seller.fulfilment}</p>
+                <p className="truncate text-[11px] text-slate-500">{seller.fulfilment}</p>
               </div>
             </div>
 
@@ -274,7 +274,7 @@ export function TrustSheet({
                   <span className="text-lg font-semibold leading-none text-navy">
                     {seller.score}
                   </span>
-                  <span className="text-[9px] uppercase tracking-wide text-slate-400">
+                  <span className="text-[9px] uppercase tracking-wide text-slate-500">
                     / 100
                   </span>
                 </div>
@@ -323,7 +323,7 @@ export function TrustSheet({
                 </div>
               ))}
             </dl>
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400">
+            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
               <Globe2 className="size-3" />
               {offer.vatIncluded ? "Prices include 5% UAE VAT." : "Price may exclude VAT."}
             </p>
@@ -348,7 +348,7 @@ export function TrustSheet({
                         style={{ width: `${value}%` }}
                       />
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-400">{item.hint}</p>
+                    <p className="mt-1 text-[11px] text-slate-500">{item.hint}</p>
                   </div>
                 );
               })}
@@ -408,7 +408,7 @@ export function TrustSheet({
               {storeWebsite.label} <ExternalLink className="size-4" />
             </a>
           </Button>
-          <p className="pt-1 text-center text-[10px] text-slate-400">
+          <p className="pt-1 text-center text-[10px] text-slate-500">
             External links open in a new tab · sample destinations
           </p>
         </div>

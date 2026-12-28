@@ -107,7 +107,7 @@ export function TrustCheckTool() {
         >
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative min-w-0 flex-1">
-              <Globe className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Globe className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
               <label htmlFor="trust-check-input" className="sr-only">
                 Store website URL or store name
               </label>
@@ -119,7 +119,7 @@ export function TrustCheckTool() {
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="h-11 w-full border-0 bg-transparent pl-9 pr-3 text-base text-navy shadow-none placeholder:text-slate-400 focus-visible:ring-0 md:text-sm"
+                className="h-11 w-full border-0 bg-transparent pl-9 pr-3 text-base text-navy shadow-none placeholder:text-slate-500 focus-visible:ring-0 md:text-sm"
               />
             </div>
             <Button
@@ -147,7 +147,7 @@ export function TrustCheckTool() {
           ))}
         </div>
         <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
-          <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+          <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500" />
           Parsing happens in your browser. Pricely never requests, scrapes or stores the
           website you paste.
         </p>
@@ -238,7 +238,7 @@ export function TrustCheckTool() {
             </div>
 
             <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+              <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500" />
               These buttons open third-party sites in a new tab. Pricely does not control
               their results and does not fetch the store&apos;s website itself.
             </p>
@@ -415,7 +415,7 @@ export function TrustCheckTool() {
       </div>
 
       <div className="mt-5 flex items-start gap-2 rounded-md border border-line bg-mist/60 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
-        <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+        <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500" />
         <p>
           <span className="font-semibold text-navy">No scraping, no fake scores:</span> the
           Trust Check tool does not query the store&apos;s website, and Pricely does not

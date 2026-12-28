@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfoNote, InfoPage, InfoSection } from "@/components/info-page";
+import { PRICE_CACHE_TTL_LABEL } from "@/lib/price-config";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -74,7 +75,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           To avoid repeat lookups, the normalised query, product details and offers are
-          cached for up to six hours in Supabase. The cache is for price data — it is not
+          cached for up to {PRICE_CACHE_TTL_LABEL} in Supabase. The cache is for price data — it is not
           used to build a personal profile. When live pricing isn't connected yet, searches
           are matched locally against the sample catalogue and no external price request is
           made.

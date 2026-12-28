@@ -22,7 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
+import { PRICE_CACHE_TTL_LABEL } from "@/lib/price-config";
 import {
   formatAED,
   offerVerificationLabel,
@@ -145,7 +145,7 @@ export function DealDialog({
                 </dd>
               </div>
             </dl>
-            <p className="mt-2 text-[10px] text-slate-400">
+            <p className="mt-2 text-[10px] text-slate-500">
               {offerVerificationLabel(offer)}
             </p>
           </div>
@@ -170,31 +170,29 @@ export function DealDialog({
           </div>
 
           <div className="flex items-start gap-2 rounded-lg border border-line bg-white p-3 text-[11px] leading-relaxed text-slate-500">
-            <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+            <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500" />
             <span>
               {offer.isLive ? (
                 <>
                   This price was fetched live from Google Shopping (UAE) and is cached for
-                  up to {PRICE_CACHE_TTL_HOURS} hours. The retailer&apos;s price, stock and delivery fee may have
-                  changed since — confirm the total on {store.name} before paying. No
-                  affiliate tracking is active yet.
+                  up to {PRICE_CACHE_TTL_LABEL}. The retailer&apos;s price, stock and delivery fee may have
+                  changed since — confirm the total on {store.name} before paying.
                 </>
               ) : (
                 <>
-                  This is a sample offer. No live prices are shown here and no affiliate
-                  tracking is active. Continuing opens a sample retailer search link in a
-                  new tab.
+                  This is a sample offer. No live prices are shown here. Continuing opens a
+                  sample retailer search link in a new tab.
                 </>
               )}
             </span>
           </div>
 
           <div className="rounded-lg border border-line bg-white p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
               Destination
             </p>
             <p className="mt-1 select-all break-all text-[11px] text-slate-600">{destination.href}</p>
-            <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
+            <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
               {destination.note}
             </p>
           </div>

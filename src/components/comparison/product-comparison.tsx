@@ -184,7 +184,7 @@ export function ProductComparison({
           {product.category}
         </Link>
         <ChevronRight className="size-3 text-slate-300" />
-        <span className="truncate text-slate-400">{product.name}</span>
+        <span className="truncate text-slate-500">{product.name}</span>
       </nav>
 
       <header className="mt-3 grid gap-5 rounded-lg border border-line bg-white p-4 sm:p-5 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-6">
@@ -217,7 +217,7 @@ export function ProductComparison({
 
           {product.isLive ? (
             <p className="mt-2.5 flex items-start gap-2 text-xs leading-relaxed text-slate-500">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+              <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500" />
               <span>
                 Confirm the exact model, storage, colour and region on the retailer&apos;s
                 page before buying.
@@ -445,7 +445,7 @@ export function ProductComparison({
                                 "text-sm font-semibold tabular-nums",
                                 offer.inStock
                                   ? "text-navy"
-                                  : "text-slate-400 line-through",
+                                  : "text-slate-500 line-through",
                               )}
                             >
                               {formatAED(total)}
@@ -458,7 +458,7 @@ export function ProductComparison({
                           </td>
                           <td className="px-3 py-3 text-right text-xs tabular-nums">
                             {!offer.inStock ? (
-                              <span className="text-slate-400">—</span>
+                              <span className="text-slate-500">—</span>
                             ) : isBest ? (
                               <span className="font-medium text-emerald-700">Lowest</span>
                             ) : (
@@ -485,7 +485,7 @@ export function ProductComparison({
                                 type="button"
                                 onClick={() => setReportOffer(offer)}
                                 aria-label={`Report wrong price for ${offer.store.name}`}
-                                className="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-amber-700"
+                                className="inline-flex items-center gap-1 text-[10px] text-slate-500 hover:text-amber-700"
                               >
                                 <Flag className="size-3" />
                                 Report
@@ -549,7 +549,7 @@ export function ProductComparison({
                           <p
                             className={cn(
                               "text-base font-semibold tabular-nums",
-                              offer.inStock ? "text-navy" : "text-slate-400 line-through",
+                              offer.inStock ? "text-navy" : "text-slate-500 line-through",
                             )}
                           >
                             {formatAED(total)}
@@ -571,7 +571,7 @@ export function ProductComparison({
                           : formatAED(offer.shippingAed)}{" "}
                         · {offer.warrantyType} · {offer.storeType}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-400">
+                      <p className="mt-0.5 text-[11px] text-slate-500">
                         {offerVerificationLabel(offer)}
                       </p>
 
@@ -590,7 +590,7 @@ export function ProductComparison({
                             type="button"
                             onClick={() => setReportOffer(offer)}
                             aria-label={`Report wrong price for ${offer.store.name}`}
-                            className="grid size-8 place-items-center rounded-md border border-line text-slate-400 hover:text-amber-700"
+                            className="grid size-8 place-items-center rounded-md border border-line text-slate-500 hover:text-amber-700"
                           >
                             <Flag className="size-3.5" />
                           </button>
@@ -617,7 +617,7 @@ export function ProductComparison({
             </>
           ) : (
             <div className="px-6 py-12 text-center">
-              <SearchX className="mx-auto size-6 text-slate-400" />
+              <SearchX className="mx-auto size-6 text-slate-500" />
               <p className="mt-3 text-sm font-semibold text-navy">
                 No offers match these filters
               </p>
@@ -754,7 +754,7 @@ export function ProductComparison({
         </div>
 
         <div className="mt-3 flex items-start gap-2 border-t border-line pt-3 text-[11px] leading-relaxed text-slate-500">
-          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-slate-500" />
           <p>
             <span className="font-medium text-navy">Ranking:</span> in-stock offers are
             ordered by total landed cost (item price plus shipping); out-of-stock offers

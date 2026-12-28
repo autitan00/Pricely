@@ -154,7 +154,7 @@ export function ProductLiveShell({
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-16 sm:px-6">
         <div className="rounded-lg border border-dashed border-line bg-white px-6 py-14 text-center">
-          <span className="mx-auto grid size-12 place-items-center rounded-full bg-mist text-slate-400">
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-mist text-slate-500">
             <SearchX className="size-6" />
           </span>
           <h1 className="mt-4 text-lg font-semibold text-navy">
