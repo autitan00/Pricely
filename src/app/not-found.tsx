@@ -23,7 +23,7 @@ export default function NotFound() {
       </h1>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-500">
         The product or page you&apos;re looking for doesn&apos;t exist in this prototype. Try
-        browsing the UAE electronics comparisons instead.
+        browsing the UAE comparisons instead.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         <Button asChild className="gap-2 bg-electric-dark text-white hover:bg-electric-dark">

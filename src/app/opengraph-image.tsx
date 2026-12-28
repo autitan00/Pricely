@@ -151,7 +151,7 @@ export default function OpengraphImage() {
               display: "flex",
             }}
           >
-            Compare total landed prices from UAE electronics retailers — shipping
+            Compare total landed prices from UAE retailers — shipping
             included, seller trust checked.
           </div>
         </div>

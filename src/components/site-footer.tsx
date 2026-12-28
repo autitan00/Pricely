@@ -30,7 +30,7 @@ export function SiteFooter() {
           <div>
             <PricelyLogo />
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-500">
-              Price comparison and seller checks for electronics in the UAE. Every total
+              Price comparison and seller checks across UAE retailers. Every total
               includes shipping.
             </p>
             <p className="mt-4 text-[11px] font-medium uppercase tracking-wide text-slate-500">

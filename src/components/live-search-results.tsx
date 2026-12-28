@@ -298,7 +298,7 @@ export function LiveSearchResults({
         ) : (
           <EmptyState
             title="No comparisons in this category yet"
-            body="This category has no models in the current catalogue. Try another category or search for a model."
+            body="This category has no models in the current catalogue yet. Try another category, or search any product, brand, model or pasted store link above."
             category={category}
             query={query}
           />
@@ -389,7 +389,7 @@ export function LiveSearchResults({
       ) : (
         <EmptyState
           title="No matching models in the sample catalogue"
-          body="The live feed couldn't be reached and the sample catalogue has no match for this query. Try a different model name, brand or clear your filters."
+          body="The live feed couldn't be reached and the sample catalogue has no match for this query. Search any product, brand, model or paste a store link — try a different spelling or clear your filters."
           category={category}
           query={trimmed}
         />

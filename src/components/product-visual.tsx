@@ -1,4 +1,16 @@
-import { Headphones, Laptop, Smartphone, Watch } from "lucide-react";
+import {
+  Baby,
+  BookOpen,
+  Dumbbell,
+  Headphones,
+  Home,
+  Laptop,
+  Shirt,
+  ShoppingBasket,
+  Smartphone,
+  Sparkles,
+  Watch,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { ProductIcon } from "@/types/pricely";
@@ -8,6 +20,13 @@ const icons = {
   laptop: Laptop,
   headphones: Headphones,
   watch: Watch,
+  beauty: Sparkles,
+  fashion: Shirt,
+  home: Home,
+  baby: Baby,
+  sports: Dumbbell,
+  book: BookOpen,
+  grocery: ShoppingBasket,
 } as const;
 
 export function ProductGlyph({

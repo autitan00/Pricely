@@ -1,9 +1,14 @@
 export type Category =
-  | "Smartphones"
-  | "Laptops"
-  | "Audio"
-  | "Smartwatches"
-  | "Other Tech";
+  | "Beauty & Perfumes"
+  | "Fashion & Shoes"
+  | "Phones & Tech"
+  | "Laptops & PC Parts"
+  | "Home & Kitchen"
+  | "Watches & Jewelry"
+  | "Baby & Toys"
+  | "Sports & Outdoor"
+  | "Books"
+  | "Health & Grocery";
 
 export type Condition = "New" | "Refurbished";
 
@@ -18,7 +23,18 @@ export type WarrantyType =
   | "International"
   | "Check Retailer";
 
-export type ProductIcon = "smartphone" | "laptop" | "headphones" | "watch";
+export type ProductIcon =
+  | "smartphone"
+  | "laptop"
+  | "headphones"
+  | "watch"
+  | "beauty"
+  | "fashion"
+  | "home"
+  | "baby"
+  | "sports"
+  | "book"
+  | "grocery";
 
 export type StoreKey =
   | "amazon"

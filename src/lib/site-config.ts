@@ -3,7 +3,7 @@ export const SITE_NAME = "Pricely";
 export const SITE_TAGLINE = "Find better prices. Shop with confidence.";
 
 export const SITE_DESCRIPTION =
-  "Compare total landed prices from UAE electronics retailers, with shipping included, seller trust checks, buying guides and honest deal rankings.";
+  "Compare total landed prices across UAE retailers for beauty, fashion, tech, home, baby, books and more — shipping included, seller trust checks, buying guides and honest deal rankings.";
 
 export const SITE_DEFAULT_TITLE =
   "Pricely — UAE Price Comparison & Seller Trust";

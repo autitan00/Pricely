@@ -30,9 +30,10 @@ export default function AffiliateDisclosurePage() {
         <p>
           Our link wrapper validates the destination URL and, when an affiliate program is
           configured, applies the relevant tracking tag or network deep-link. Supported
-          programs are optional: Amazon.ae Associates and approved templates for Noon,
-          Jumbo, Sharaf DG, Carrefour UAE and Microless. When a program is not configured,
-          the link opens the retailer&apos;s page unchanged.
+          programs are optional: Amazon.ae Associates, approved templates for Noon, Jumbo,
+          Sharaf DG, Carrefour UAE and Microless, plus config-driven templates for other
+          retailers and sub-affiliate networks such as Sovrn Commerce and Skimlinks. When a
+          program is not configured, the link opens the retailer&apos;s page unchanged.
         </p>
         {amazonAssociate ? (
           <p className="font-medium text-navy">

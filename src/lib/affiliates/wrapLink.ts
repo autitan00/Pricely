@@ -207,9 +207,99 @@ export function hasAmazonAssociateTag(): boolean {
 
 /** Names of affiliate programs currently configured. Never returns values. */
 export function activeAffiliatePrograms(): string[] {
-  return AFFILIATE_PROGRAMS.filter((program) => readEnv(program.envVar).length > 0).map(
-    (program) => program.kind === "amazon" ? "amazon.ae" : program.envVar,
+  const active = AFFILIATE_PROGRAMS.filter(
+    (program) => readEnv(program.envVar).length > 0,
+  ).map((program) =>
+    program.kind === "amazon" ? "amazon.ae" : program.envVar,
   );
+  const templates = parseDomainTemplates();
+  for (const domain of Object.keys(templates)) {
+    if (!active.includes(domain)) active.push(domain);
+  }
+  if (readEnv("SOVRN_COMMERCE_KEY").length > 0) active.push("sovrn");
+  if (readEnv("SKIMLINKS_ID").length > 0) active.push("skimlinks");
+  return active;
+}
+
+interface DomainTemplate {
+  domain: string;
+  template: string;
+}
+
+function isUsableTemplate(template: string): boolean {
+  if (!/^https:\/\//i.test(template)) return false;
+  if (!template.includes("{url}")) return false;
+  try {
+    const parsed = new URL(template.replaceAll("{url}", "https%3A%2F%2Fexample.org"));
+    if (parsed.protocol !== "https:") return false;
+    if (!parsed.hostname || !parsed.hostname.includes(".")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function normalizeDomainKey(value: string): string {
+  return value.trim().toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
+}
+
+function hostMatchesDomain(host: string, domain: string): boolean {
+  const cleanHost = normalizeDomainKey(host);
+  const cleanDomain = normalizeDomainKey(domain);
+  if (!cleanDomain) return false;
+  return cleanHost === cleanDomain || cleanHost.endsWith(`.${cleanDomain}`);
+}
+
+function parseDomainTemplates(): Record<string, string> {
+  const raw = readEnv("AFFILIATE_DOMAIN_TEMPLATES_JSON");
+  if (!raw) return {};
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return {};
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+  const valid: Record<string, string> = {};
+  for (const [domain, template] of Object.entries(parsed as Record<string, unknown>)) {
+    if (typeof template !== "string") continue;
+    const cleanDomain = normalizeDomainKey(domain);
+    if (!cleanDomain || /[/\s]/.test(cleanDomain) || !cleanDomain.includes(".")) continue;
+    const cleanTemplate = template.trim();
+    if (!isUsableTemplate(cleanTemplate)) continue;
+    valid[cleanDomain] = cleanTemplate;
+  }
+  return valid;
+}
+
+function isExcludedDomain(host: string): boolean {
+  const raw = readEnv("AFFILIATE_EXCLUDED_DOMAINS");
+  if (!raw) return false;
+  return raw
+    .split(",")
+    .map((entry) => normalizeDomainKey(entry))
+    .filter(Boolean)
+    .some((domain) => hostMatchesDomain(host, domain));
+}
+
+/** Longest matching configured domain template for a host, if any. */
+function findDomainTemplate(host: string): DomainTemplate | null {
+  const templates = parseDomainTemplates();
+  const legacy: DomainTemplate[] = [
+    { domain: "noon.com", template: readEnv("AFFILIATE_NOON_TEMPLATE") },
+    { domain: "jumbo.ae", template: readEnv("AFFILIATE_JUMBO_TEMPLATE") },
+    { domain: "sharafdg.com", template: readEnv("AFFILIATE_SHARAFDG_TEMPLATE") },
+    { domain: "carrefouruae.com", template: readEnv("AFFILIATE_CARREFOUR_TEMPLATE") },
+    { domain: "microless.com", template: readEnv("AFFILIATE_MICROLESS_TEMPLATE") },
+  ];
+  const all: DomainTemplate[] = [
+    ...Object.entries(templates).map(([domain, template]) => ({ domain, template })),
+    ...legacy.filter((entry) => entry.template.length > 0),
+  ];
+  const matches = all
+    .filter((entry) => hostMatchesDomain(host, entry.domain) && isUsableTemplate(entry.template))
+    .sort((a, b) => b.domain.length - a.domain.length);
+  return matches[0] ?? null;
 }
 
 function wrapAmazonUrl(clean: string, tag: string): string {
@@ -229,15 +319,39 @@ function wrapAmazonUrl(clean: string, tag: string): string {
 }
 
 function wrapTemplateUrl(clean: string, template: string): string {
-  if (!/^https:\/\//i.test(template)) return clean;
-  if (!template.includes("{url}")) return clean;
+  if (!isUsableTemplate(template)) return clean;
   return template.replaceAll("{url}", encodeURIComponent(clean));
+}
+
+function wrapCatchAll(clean: string): string | null {
+  const sovrnKey = readEnv("SOVRN_COMMERCE_KEY");
+  if (sovrnKey) {
+    const wrapped = `https://redirect.viglink.com?key=${enc(sovrnKey)}&u=${enc(clean)}`;
+    if (isValidHttpUrl(wrapped.split("&u=")[0])) return wrapped;
+    return null;
+  }
+  const skimId = readEnv("SKIMLINKS_ID");
+  if (skimId) {
+    const wrapped = `https://go.skimresources.com/?id=${enc(skimId)}&url=${enc(clean)}`;
+    if (isValidHttpUrl(wrapped.split("&url=")[0])) return wrapped;
+    return null;
+  }
+  return null;
 }
 
 /**
  * Wrap a validated direct product URL with the configured affiliate program.
- * Returns the original URL untouched when no program applies or its env var
- * is unset. Never accepts a redirect target from user input.
+ *
+ * Precedence:
+ *   1. Amazon.ae Associate tag (canonical `/dp/{ASIN}` URL or `tag=` param).
+ *   2. Domain templates from `AFFILIATE_DOMAIN_TEMPLATES_JSON` and the legacy
+ *      per-retailer template env vars, matched on exact/subdomain boundaries
+ *      (longest domain wins, so `noon.com.evil.com` never matches `noon.com`).
+ *   3. Catch-all sub-affiliate networks (Sovrn, then Skimlinks).
+ *
+ * Returns the original URL byte-for-byte when nothing applies, a template is
+ * missing/invalid, or the host is in `AFFILIATE_EXCLUDED_DOMAINS`. Never
+ * accepts a redirect target from user input.
  */
 export function wrapAffiliateUrl(url: string, retailerName: string): string {
   const clean = normalizeHttpUrl(url);
@@ -250,21 +364,21 @@ export function wrapAffiliateUrl(url: string, retailerName: string): string {
     return clean;
   }
 
+  if (isExcludedDomain(host)) return clean;
+
   const retailer = retailerName.trim().toLowerCase();
 
-  const program = AFFILIATE_PROGRAMS.find((candidate) => {
-    if (!candidate.hostPattern.test(host)) return false;
-    // Amazon listings occasionally arrive via a non-amazon host; trust the host.
-    return true;
-  });
-  if (!program) return clean;
-
-  const value = readEnv(program.envVar);
-  if (!value) return clean;
-
-  if (program.kind === "amazon") {
-    if (!/amazon/i.test(retailer) && !/amazon\.ae$/i.test(host)) return clean;
-    return wrapAmazonUrl(clean, value);
+  const amazonTag = readEnv("AMAZON_AE_TAG");
+  if (amazonTag && /(^|\.)amazon\.ae$/i.test(host)) {
+    if (/amazon\.ae$/i.test(host) || /amazon/i.test(retailer)) {
+      return wrapAmazonUrl(clean, amazonTag);
+    }
   }
-  return wrapTemplateUrl(clean, value);
+
+  const template = findDomainTemplate(host);
+  if (template) {
+    return wrapTemplateUrl(clean, template.template);
+  }
+
+  return wrapCatchAll(clean) ?? clean;
 }

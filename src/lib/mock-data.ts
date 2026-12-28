@@ -44,32 +44,69 @@ const affiliate = (store: Store, query: string) =>
 export const categories: {
   name: Category;
   icon: ProductIcon;
-  image: string;
+  /** Live-search preset used by the category navigation. */
+  query: string;
   blurb: string;
 }[] = [
   {
-    name: "Smartphones",
+    name: "Beauty & Perfumes",
+    icon: "beauty",
+    query: "perfume",
+    blurb: "Fragrances, skincare & makeup",
+  },
+  {
+    name: "Fashion & Shoes",
+    icon: "fashion",
+    query: "shoes",
+    blurb: "Clothing, shoes & accessories",
+  },
+  {
+    name: "Phones & Tech",
     icon: "smartphone",
-    image: "/images/categories/smartphones.jpg",
-    blurb: "Flagships & everyday phones",
+    query: "smartphone",
+    blurb: "Phones, audio & smart tech",
   },
   {
-    name: "Laptops",
+    name: "Laptops & PC Parts",
     icon: "laptop",
-    image: "/images/categories/laptops.jpg",
-    blurb: "Ultrabooks & work machines",
+    query: "laptop",
+    blurb: "Laptops, monitors & components",
   },
   {
-    name: "Audio",
-    icon: "headphones",
-    image: "/images/categories/audio.jpg",
-    blurb: "Headphones, earbuds & speakers",
+    name: "Home & Kitchen",
+    icon: "home",
+    query: "home kitchen",
+    blurb: "Appliances, cookware & decor",
   },
   {
-    name: "Smartwatches",
+    name: "Watches & Jewelry",
     icon: "watch",
-    image: "/images/categories/smartwatches.jpg",
-    blurb: "Fitness & smart wearables",
+    query: "watch",
+    blurb: "Watches, gold & accessories",
+  },
+  {
+    name: "Baby & Toys",
+    icon: "baby",
+    query: "baby toys",
+    blurb: "Baby gear, kids & toys",
+  },
+  {
+    name: "Sports & Outdoor",
+    icon: "sports",
+    query: "sports outdoor",
+    blurb: "Fitness, cycling & camping",
+  },
+  {
+    name: "Books",
+    icon: "book",
+    query: "books",
+    blurb: "Books, stationery & learning",
+  },
+  {
+    name: "Health & Grocery",
+    icon: "grocery",
+    query: "grocery health",
+    blurb: "Groceries, wellness & personal care",
   },
 ];
 
@@ -177,6 +214,60 @@ export const mockStores: Store[] = [
     website: "https://www.dubaitechhub.example",
     storeType: "Independent Store",
   },
+  {
+    id: "sephora",
+    name: "Sephora UAE",
+    short: "S",
+    color: "#111111",
+    text: "#ffffff",
+    website: "https://www.sephora.ae",
+    storeType: "Authorized Retailer",
+  },
+  {
+    id: "namshi",
+    name: "Namshi",
+    short: "N",
+    color: "#1d4ed8",
+    text: "#ffffff",
+    website: "https://www.namshi.com",
+    storeType: "Authorized Retailer",
+  },
+  {
+    id: "homecentre",
+    name: "Home Centre",
+    short: "HC",
+    color: "#b45309",
+    text: "#ffffff",
+    website: "https://www.homecentre.com",
+    storeType: "Authorized Retailer",
+  },
+  {
+    id: "mumzworld",
+    name: "Mumzworld",
+    short: "M",
+    color: "#be123c",
+    text: "#ffffff",
+    website: "https://www.mumzworld.com",
+    storeType: "Authorized Retailer",
+  },
+  {
+    id: "iherb",
+    name: "iHerb",
+    short: "IH",
+    color: "#065f46",
+    text: "#ffffff",
+    website: "https://ae.iherb.com",
+    storeType: "Authorized Retailer",
+  },
+  {
+    id: "virgin",
+    name: "Virgin Megastore",
+    short: "V",
+    color: "#7c3aed",
+    text: "#ffffff",
+    website: "https://www.virginmegastore.ae",
+    storeType: "Authorized Retailer",
+  },
 ];
 
 export const storeMap: Record<StoreKey, Store> = Object.fromEntries(
@@ -276,6 +367,30 @@ export const mockShopTrustRecords: ShopTrustRecord[] = [
     reputation: 65,
     authenticity: 62, delivery: 73, returns: 66,
   }),
+  trust("sephora", "Sephora UAE", 90, 4210, 4.4, 15, true, 7, 2010, "Sold & delivered by Sephora", {
+    reputation: 93,
+    authenticity: 92, delivery: 88, returns: 86,
+  }),
+  trust("namshi", "Namshi", 87, 3650, 4.2, 13, true, 12, 2011, "Sold & delivered by Namshi", {
+    reputation: 89,
+    authenticity: 86, delivery: 85, returns: 82,
+  }),
+  trust("homecentre", "Home Centre", 91, 2740, 4.4, 25, true, 5, 1995, "Sold & delivered by Home Centre", {
+    reputation: 93,
+    authenticity: 91, delivery: 88, returns: 88,
+  }),
+  trust("mumzworld", "Mumzworld", 89, 3180, 4.3, 14, true, 8, 2011, "Sold & delivered by Mumzworld", {
+    reputation: 91,
+    authenticity: 90, delivery: 87, returns: 86,
+  }),
+  trust("iherb", "iHerb", 88, 5120, 4.2, 16, false, 9, 1996, "Sold & shipped by iHerb", {
+    reputation: 90,
+    authenticity: 89, delivery: 84, returns: 85,
+  }),
+  trust("virgin", "Virgin Megastore", 86, 2010, 4.1, 20, true, 10, 2001, "Sold & delivered by Virgin", {
+    reputation: 89,
+    authenticity: 87, delivery: 82, returns: 83,
+  }),
 ];
 
 export const shopTrustByStore = Object.fromEntries(
@@ -295,7 +410,7 @@ export const mockProducts: Product[] = [
     exactModelNumber: "MYE73AA/A",
     gtinBarcode: "0195949045913",
     brand: "Apple",
-    category: "Smartphones",
+    category: "Phones & Tech",
     icon: "smartphone",
     specs: ["A18 chip", '6.1" Super Retina XDR', "48MP Dual camera", "USB-C"],
     blurb:
@@ -313,7 +428,7 @@ export const mockProducts: Product[] = [
     exactModelNumber: "SM-S931BZKA",
     gtinBarcode: "8806095853426",
     brand: "Samsung",
-    category: "Smartphones",
+    category: "Phones & Tech",
     icon: "smartphone",
     specs: ["Snapdragon 8 Elite", '6.2" AMOLED 120Hz', "50MP triple camera", "4,000mAh"],
     blurb:
@@ -330,7 +445,7 @@ export const mockProducts: Product[] = [
     exactModelNumber: "MRXV3AA/A",
     gtinBarcode: "0195949659927",
     brand: "Apple",
-    category: "Laptops",
+    category: "Laptops & PC Parts",
     icon: "laptop",
     specs: ["Apple M3 8-core", '13.6" Liquid Retina', "18-hour battery", "1.24 kg"],
     blurb:
@@ -348,7 +463,7 @@ export const mockProducts: Product[] = [
     exactModelNumber: "WH1000XM5B",
     gtinBarcode: "4548736132433",
     brand: "Sony",
-    category: "Audio",
+    category: "Phones & Tech",
     icon: "headphones",
     specs: ["Industry-leading ANC", "30-hour battery", "LDAC hi-res audio", "Multipoint pairing"],
     blurb:
@@ -366,7 +481,7 @@ export const mockProducts: Product[] = [
     exactModelNumber: "MX3H3AA/A",
     gtinBarcode: "0195949671624",
     brand: "Apple",
-    category: "Smartwatches",
+    category: "Watches & Jewelry",
     icon: "watch",
     specs: ["S10 chip", '1.9" LTPO3 display', "ECG & sleep apnoea alerts", "50m water resistant"],
     blurb:
@@ -383,7 +498,7 @@ export const mockProducts: Product[] = [
     exactModelNumber: "MTJV3AA/A",
     gtinBarcode: "0194253396909",
     brand: "Apple",
-    category: "Audio",
+    category: "Phones & Tech",
     icon: "headphones",
     specs: ["2x Active Noise Cancellation", "Adaptive Audio", "6-hour listening", "MagSafe case"],
     blurb:
@@ -400,7 +515,7 @@ export const mockProducts: Product[] = [
     exactModelNumber: "XPS13P-9340",
     gtinBarcode: "5397184777341",
     brand: "Dell",
-    category: "Laptops",
+    category: "Laptops & PC Parts",
     icon: "laptop",
     specs: ["Intel Core i7-1360P", '13.4" OLED touch', "16GB LPDDR5", "512GB SSD"],
     blurb:
@@ -417,13 +532,143 @@ export const mockProducts: Product[] = [
     exactModelNumber: "SM-L300NZSA",
     gtinBarcode: "8806095576035",
     brand: "Samsung",
-    category: "Smartwatches",
+    category: "Watches & Jewelry",
     icon: "watch",
     specs: ["Exynos W1000", '1.5" AMOLED', "BioActive health sensor", "Dual-band GPS"],
     blurb:
       "Samsung's AI-powered smartwatch with advanced sleep coaching and dual-band GPS.",
     rating: 4.5,
     reviewCount: 742,
+    trending: false,
+  },
+  {
+    id: "prd_sauvage",
+    slug: "dior-sauvage-eau-de-parfum-100ml",
+    name: "Dior Sauvage Eau de Parfum 100ml",
+    exactModelNumber: "Sauvage EDP 100ml",
+    gtinBarcode: "Not listed",
+    brand: "Dior",
+    category: "Beauty & Perfumes",
+    icon: "beauty",
+    specs: ["100ml", "Eau de Parfum", "Amber & pepper", "Long-lasting"],
+    blurb:
+      "A fresh, woody eau de parfum in the 100ml size. Confirm volume, batch code and authenticity on the retailer listing.",
+    rating: 4.9,
+    reviewCount: 2380,
+    trending: true,
+    tag: "Popular in Beauty",
+  },
+  {
+    id: "prd_pegasus",
+    slug: "nike-air-zoom-pegasus-41-running-shoes-size-42",
+    name: "Nike Air Zoom Pegasus 41 Running Shoes (Size 42)",
+    exactModelNumber: "FD2722-001 / Size 42",
+    gtinBarcode: "Not listed",
+    brand: "Nike",
+    category: "Fashion & Shoes",
+    icon: "fashion",
+    specs: ["Size 42", "Mesh upper", "ReactX foam", "Men's running"],
+    blurb:
+      "Daily running shoes with a breathable mesh upper and ReactX midsole. Confirm size, colourway and width before ordering.",
+    rating: 4.6,
+    reviewCount: 912,
+    trending: true,
+  },
+  {
+    id: "prd_airfryer",
+    slug: "philips-airfryer-5000-series-xl-6-2l",
+    name: "Philips Airfryer 5000 Series XL 6.2L",
+    exactModelNumber: "HD9255/90",
+    gtinBarcode: "Not listed",
+    brand: "Philips",
+    category: "Home & Kitchen",
+    icon: "home",
+    specs: ["6.2L capacity", "Rapid Air technology", "Digital display", "1.4kg"],
+    blurb:
+      "Family-size air fryer with a 6.2L basket and digital controls. Check plug type, warranty and included accessories.",
+    rating: 4.7,
+    reviewCount: 1540,
+    trending: true,
+    tag: "Kitchen favourite",
+  },
+  {
+    id: "prd_lego",
+    slug: "lego-classic-creative-bricks-set-900-pieces",
+    name: "LEGO Classic Creative Bricks Set 900 Pieces",
+    exactModelNumber: "11013",
+    gtinBarcode: "Not listed",
+    brand: "LEGO",
+    category: "Baby & Toys",
+    icon: "baby",
+    specs: ["900 pieces", "Ages 4+", "Creative building", "Gift idea"],
+    blurb:
+      "A mixed creative brick set for open-ended building. Confirm piece count, age grading and sealed packaging.",
+    rating: 4.8,
+    reviewCount: 760,
+    trending: true,
+  },
+  {
+    id: "prd_pampers",
+    slug: "pampers-baby-dry-pants-size-4-pack-of-3",
+    name: "Pampers Baby-Dry Pants Size 4 (Pack of 3)",
+    exactModelNumber: "Size 4 / 9-14kg",
+    gtinBarcode: "Not listed",
+    brand: "Pampers",
+    category: "Baby & Toys",
+    icon: "baby",
+    specs: ["Size 4", "9-14kg", "Pack of 3", "Baby-Dry Pants"],
+    blurb:
+      "A multi-pack of baby-dry pants in size 4. Confirm pack count, size range and expiry or batch details on the listing.",
+    rating: 4.7,
+    reviewCount: 1850,
+    trending: false,
+  },
+  {
+    id: "prd_dumbbells",
+    slug: "york-fitness-dumbbell-set-20kg",
+    name: "York Fitness Dumbbell Set 20kg",
+    exactModelNumber: "YF-DB20",
+    gtinBarcode: "Not listed",
+    brand: "York Fitness",
+    category: "Sports & Outdoor",
+    icon: "sports",
+    specs: ["20kg total", "Adjustable plates", "Home gym", "Chrome bars"],
+    blurb:
+      "An adjustable home-gym dumbbell set. Confirm total weight, plate sizes and delivery cost before ordering.",
+    rating: 4.4,
+    reviewCount: 430,
+    trending: false,
+  },
+  {
+    id: "prd_atomic",
+    slug: "atomic-habits-paperback-english",
+    name: "Atomic Habits Paperback (English)",
+    exactModelNumber: "ISBN 9780735211292",
+    gtinBarcode: "9780735211292",
+    brand: "Penguin",
+    category: "Books",
+    icon: "book",
+    specs: ["Paperback", "320 pages", "English", "Penguin"],
+    blurb:
+      "The English paperback edition. Confirm language, format, edition and delivery time on the retailer listing.",
+    rating: 4.8,
+    reviewCount: 3400,
+    trending: true,
+  },
+  {
+    id: "prd_whey",
+    slug: "optimum-nutrition-gold-standard-whey-1kg",
+    name: "Optimum Nutrition Gold Standard Whey 1kg",
+    exactModelNumber: "ON-GS-1KG-CHOC",
+    gtinBarcode: "Not listed",
+    brand: "Optimum Nutrition",
+    category: "Health & Grocery",
+    icon: "grocery",
+    specs: ["1kg", "24g protein", "Double Rich Chocolate", "40 servings"],
+    blurb:
+      "A 1kg tub of whey protein in Double Rich Chocolate. Confirm flavour, tub size, batch date and import labelling.",
+    rating: 4.7,
+    reviewCount: 2100,
     trending: false,
   },
 ];
@@ -524,6 +769,56 @@ export const mockOffers: Offer[] = [
   offer({ id: "off_gw7_emax", productSlug: "samsung-galaxy-watch-7-44mm", storeId: "emax", storeType: "Authorized Retailer", condition: "New", basePriceAed: 999, shippingAed: 12, warrantyType: "UAE Official Warranty", minutesAgo: 22 }),
   offer({ id: "off_gw7_sharaf", productSlug: "samsung-galaxy-watch-7-44mm", storeId: "sharaf", storeType: "Authorized Retailer", condition: "New", basePriceAed: 1029, shippingAed: 0, warrantyType: "UAE Official Warranty", minutesAgo: 29 }),
   offer({ id: "off_gw7_alfalak", productSlug: "samsung-galaxy-watch-7-44mm", storeId: "alfalak", storeType: "Independent Store", condition: "New", basePriceAed: 899, shippingAed: 20, warrantyType: "Seller Warranty", minutesAgo: 33 }),
+
+  /* Dior Sauvage Eau de Parfum 100ml */
+  offer({ id: "off_sauvage_sephora", productSlug: "dior-sauvage-eau-de-parfum-100ml", storeId: "sephora", storeType: "Authorized Retailer", condition: "New", basePriceAed: 579, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 9 }),
+  offer({ id: "off_sauvage_noon", productSlug: "dior-sauvage-eau-de-parfum-100ml", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 549, shippingAed: 12, warrantyType: "Check Retailer", minutesAgo: 12 }),
+  offer({ id: "off_sauvage_amazon", productSlug: "dior-sauvage-eau-de-parfum-100ml", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 565, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 17 }),
+  offer({ id: "off_sauvage_namshi", productSlug: "dior-sauvage-eau-de-parfum-100ml", storeId: "namshi", storeType: "Authorized Retailer", condition: "New", basePriceAed: 569, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 24 }),
+  offer({ id: "off_sauvage_carrefour", productSlug: "dior-sauvage-eau-de-parfum-100ml", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 589, shippingAed: 10, warrantyType: "Check Retailer", minutesAgo: 31 }),
+
+  /* Nike Air Zoom Pegasus 41 (Size 42) */
+  offer({ id: "off_pegasus_namshi", productSlug: "nike-air-zoom-pegasus-41-running-shoes-size-42", storeId: "namshi", storeType: "Authorized Retailer", condition: "New", basePriceAed: 429, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 11 }),
+  offer({ id: "off_pegasus_noon", productSlug: "nike-air-zoom-pegasus-41-running-shoes-size-42", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 449, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 16 }),
+  offer({ id: "off_pegasus_amazon", productSlug: "nike-air-zoom-pegasus-41-running-shoes-size-42", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 419, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 21 }),
+  offer({ id: "off_pegasus_carrefour", productSlug: "nike-air-zoom-pegasus-41-running-shoes-size-42", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 439, shippingAed: 15, warrantyType: "Check Retailer", minutesAgo: 28 }),
+
+  /* Philips Airfryer 5000 Series XL 6.2L */
+  offer({ id: "off_airfryer_homecentre", productSlug: "philips-airfryer-5000-series-xl-6-2l", storeId: "homecentre", storeType: "Authorized Retailer", condition: "New", basePriceAed: 649, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 8 }),
+  offer({ id: "off_airfryer_noon", productSlug: "philips-airfryer-5000-series-xl-6-2l", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 599, shippingAed: 0, warrantyType: "Seller Warranty", minutesAgo: 13 }),
+  offer({ id: "off_airfryer_amazon", productSlug: "philips-airfryer-5000-series-xl-6-2l", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 619, shippingAed: 0, warrantyType: "UAE Official Warranty", minutesAgo: 19 }),
+  offer({ id: "off_airfryer_carrefour", productSlug: "philips-airfryer-5000-series-xl-6-2l", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 589, shippingAed: 20, warrantyType: "UAE Official Warranty", minutesAgo: 26 }),
+  offer({ id: "off_airfryer_sharaf", productSlug: "philips-airfryer-5000-series-xl-6-2l", storeId: "sharaf", storeType: "Authorized Retailer", condition: "New", basePriceAed: 609, shippingAed: 0, warrantyType: "UAE Official Warranty", minutesAgo: 34 }),
+
+  /* LEGO Classic Creative Bricks Set 900 Pieces */
+  offer({ id: "off_lego_mumzworld", productSlug: "lego-classic-creative-bricks-set-900-pieces", storeId: "mumzworld", storeType: "Authorized Retailer", condition: "New", basePriceAed: 259, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 10 }),
+  offer({ id: "off_lego_amazon", productSlug: "lego-classic-creative-bricks-set-900-pieces", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 249, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 15 }),
+  offer({ id: "off_lego_noon", productSlug: "lego-classic-creative-bricks-set-900-pieces", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 265, shippingAed: 10, warrantyType: "Check Retailer", minutesAgo: 22 }),
+  offer({ id: "off_lego_carrefour", productSlug: "lego-classic-creative-bricks-set-900-pieces", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 255, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 29 }),
+
+  /* Pampers Baby-Dry Pants Size 4 (Pack of 3) */
+  offer({ id: "off_pampers_mumzworld", productSlug: "pampers-baby-dry-pants-size-4-pack-of-3", storeId: "mumzworld", storeType: "Authorized Retailer", condition: "New", basePriceAed: 129, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 9 }),
+  offer({ id: "off_pampers_noon", productSlug: "pampers-baby-dry-pants-size-4-pack-of-3", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 135, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 14 }),
+  offer({ id: "off_pampers_carrefour", productSlug: "pampers-baby-dry-pants-size-4-pack-of-3", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 119, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 20 }),
+  offer({ id: "off_pampers_amazon", productSlug: "pampers-baby-dry-pants-size-4-pack-of-3", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 125, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 27 }),
+
+  /* York Fitness Dumbbell Set 20kg */
+  offer({ id: "off_dumbbells_amazon", productSlug: "york-fitness-dumbbell-set-20kg", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 349, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 12 }),
+  offer({ id: "off_dumbbells_noon", productSlug: "york-fitness-dumbbell-set-20kg", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 369, shippingAed: 15, warrantyType: "Check Retailer", minutesAgo: 18 }),
+  offer({ id: "off_dumbbells_carrefour", productSlug: "york-fitness-dumbbell-set-20kg", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 359, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 25 }),
+  offer({ id: "off_dumbbells_virgin", productSlug: "york-fitness-dumbbell-set-20kg", storeId: "virgin", storeType: "Authorized Retailer", condition: "New", basePriceAed: 379, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 33 }),
+
+  /* Atomic Habits Paperback (English) */
+  offer({ id: "off_atomic_amazon", productSlug: "atomic-habits-paperback-english", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 49, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 7 }),
+  offer({ id: "off_atomic_noon", productSlug: "atomic-habits-paperback-english", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 55, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 13 }),
+  offer({ id: "off_atomic_virgin", productSlug: "atomic-habits-paperback-english", storeId: "virgin", storeType: "Authorized Retailer", condition: "New", basePriceAed: 52, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 19 }),
+  offer({ id: "off_atomic_carrefour", productSlug: "atomic-habits-paperback-english", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 51, shippingAed: 5, warrantyType: "Check Retailer", minutesAgo: 26 }),
+
+  /* Optimum Nutrition Gold Standard Whey 1kg */
+  offer({ id: "off_whey_iherb", productSlug: "optimum-nutrition-gold-standard-whey-1kg", storeId: "iherb", storeType: "Authorized Retailer", condition: "New", basePriceAed: 189, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 10 }),
+  offer({ id: "off_whey_amazon", productSlug: "optimum-nutrition-gold-standard-whey-1kg", storeId: "amazon", storeType: "Marketplace", condition: "New", basePriceAed: 199, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 16 }),
+  offer({ id: "off_whey_noon", productSlug: "optimum-nutrition-gold-standard-whey-1kg", storeId: "noon", storeType: "Marketplace", condition: "New", basePriceAed: 195, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 23 }),
+  offer({ id: "off_whey_carrefour", productSlug: "optimum-nutrition-gold-standard-whey-1kg", storeId: "carrefour", storeType: "Authorized Retailer", condition: "New", basePriceAed: 205, shippingAed: 0, warrantyType: "Check Retailer", minutesAgo: 30 }),
 ];
 
 /* -------------------------------------------------------------------------- */

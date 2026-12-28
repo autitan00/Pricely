@@ -141,11 +141,16 @@ export function mergeLiveOffers(
 /* -------------------------------------------------------------------------- */
 
 const CATEGORY_VALUES: Category[] = [
-  "Smartphones",
-  "Laptops",
-  "Audio",
-  "Smartwatches",
-  "Other Tech",
+  "Beauty & Perfumes",
+  "Fashion & Shoes",
+  "Phones & Tech",
+  "Laptops & PC Parts",
+  "Home & Kitchen",
+  "Watches & Jewelry",
+  "Baby & Toys",
+  "Sports & Outdoor",
+  "Books",
+  "Health & Grocery",
 ];
 
 function isCategory(value: string | null | undefined): value is Category {
@@ -153,25 +158,53 @@ function isCategory(value: string | null | undefined): value is Category {
 }
 
 function inferCategory(text: string): Category {
-  if (/headphone|earbud|airpods|speaker|soundbar|audio|wh-?1000|momentum|buds/i.test(text))
-    return "Audio";
-  if (/smartwatch|apple watch|galaxy watch|watch\b|fitness band/i.test(text))
-    return "Smartwatches";
-  if (/laptop|macbook|notebook|chromebook|xps|thinkpad|ideapad|surface/i.test(text))
-    return "Laptops";
-  if (/iphone|galaxy s|pixel|smartphone|phone|redmi|xiaomi/i.test(text))
-    return "Smartphones";
-  return "Other Tech";
+  if (/\b(perfume|parfum|eau de|edp|edt|cologne|fragrance|serum|moisturi[sz]er|lipstick|makeup|mascara|foundation|shampoo|skincare|cosmetic|beauty)\b/i.test(text))
+    return "Beauty & Perfumes";
+  if (/\b(sneaker|running shoes|trainer|footwear|shoe|shoes|boots|sandals|heels|dress|shirt|t-?shirt|jeans|hoodie|jacket|handbag|clothing|apparel)\b/i.test(text))
+    return "Fashion & Shoes";
+  if (/\b(smartwatch|apple watch|galaxy watch|watch|jewel(?:le)?ry|necklace|bracelet|earrings|ring)\b/i.test(text))
+    return "Watches & Jewelry";
+  if (/\b(laptop|macbook|notebook|chromebook|xps|thinkpad|ideapad|surface|monitor|keyboard|rtx|gtx|ssd|ram|pc parts?)\b/i.test(text))
+    return "Laptops & PC Parts";
+  if (/\b(air ?fryer|fryer|blender|kettle|toaster|cookware|kitchen|mattress|sofa|furniture|vacuum|pillow|bed frame|home decor)\b/i.test(text))
+    return "Home & Kitchen";
+  if (/\b(baby|diaper|pampers|stroller|toy|toys|lego|puzzle|kids|infant)\b/i.test(text))
+    return "Baby & Toys";
+  if (/\b(dumbbell|dumbbells|fitness|yoga|gym|sports?|outdoor|cycling|bicycle|tent|football|basketball)\b/i.test(text))
+    return "Sports & Outdoor";
+  if (/\b(book|books|paperback|hardcover|novel|isbn|kindle)\b/i.test(text))
+    return "Books";
+  if (/\b(whey|protein|vitamin|supplement|grocery|groceries|coffee|tea|snack|nutrition)\b/i.test(text))
+    return "Health & Grocery";
+  if (/\b(headphone|headphones|earbud|earbuds|airpods|speaker|soundbar|audio|wh-?1000|momentum|buds|iphone|galaxy s|pixel|smartphone|phone|redmi|xiaomi|tablet|ipad)\b/i.test(text))
+    return "Phones & Tech";
+  return "Phones & Tech";
 }
 
 function inferIcon(text: string, category: Category): ProductIcon {
-  if (category === "Audio") return "headphones";
-  if (category === "Smartwatches") return "watch";
-  if (category === "Laptops") return "laptop";
-  if (/watch/i.test(text)) return "watch";
-  if (/laptop|macbook/i.test(text)) return "laptop";
-  if (/headphone|earbud|airpods|speaker/i.test(text)) return "headphones";
-  return "smartphone";
+  switch (category) {
+    case "Beauty & Perfumes":
+      return "beauty";
+    case "Fashion & Shoes":
+      return "fashion";
+    case "Watches & Jewelry":
+      return "watch";
+    case "Laptops & PC Parts":
+      return "laptop";
+    case "Home & Kitchen":
+      return "home";
+    case "Baby & Toys":
+      return "baby";
+    case "Sports & Outdoor":
+      return "sports";
+    case "Books":
+      return "book";
+    case "Health & Grocery":
+      return "grocery";
+    case "Phones & Tech":
+      if (/headphone|earbud|airpods|speaker|audio/i.test(text)) return "headphones";
+      return "smartphone";
+  }
 }
 
 function inferBrand(title: string, query: string): string {
@@ -518,6 +551,8 @@ function scopeToProductGroup(results: RawShoppingResult[]): RawShoppingResult[] 
 function tokenize(value: string): string[] {
   return value
     .toLowerCase()
+    // Keep size/volume/weight attributes matchable ("100ml" <-> "100 ml").
+    .replace(/(\d+(?:\.\d+)?)(ml|l|kg|g|oz|lb|gb|tb|cm|mm|inch|inches|w|mah)\b/g, "$1 $2")
     .replace(/[^a-z0-9]+/g, " ")
     .split(" ")
     .filter((token) => token.length > 1 || /^\d+$/.test(token));

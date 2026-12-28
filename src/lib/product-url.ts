@@ -145,11 +145,15 @@ function cleanSegment(segment: string): string {
   value = value.replace(/\.(?:html?|php|aspx?)$/i, "");
   value = value.replace(/[()[\]]/g, " ");
   value = value.replace(/[-_+/.,]+/g, " ");
-  const words = value
+  let words = value
     .split(/\s+/)
     .map((word) => word.trim())
     .filter(Boolean)
     .filter((word) => !STOP_WORDS.has(word.toLowerCase()));
+  // Drop a trailing long numeric SKU appended to a slug (IKEA-style `...-12345678`).
+  while (words.length > 1 && /^\d{4,}$/.test(words[words.length - 1])) {
+    words = words.slice(0, -1);
+  }
   return words.join(" ").replace(/\s+/g, " ").trim();
 }
 

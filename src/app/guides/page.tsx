@@ -15,7 +15,7 @@ import { guides, type GuideIconKey } from "@/lib/guides";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
-  title: "UAE Electronics Shopping Guides",
+  title: "UAE Shopping Guides",
   description:
     "Practical guides to UAE warranties, true landed cost, spotting suspicious online stores and choosing between marketplaces and independent shops.",
   path: "/guides",
@@ -41,7 +41,7 @@ export default function GuidesPage() {
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Practical, plain-English guides to warranties, true landed cost, seller checks and
-          choosing where to buy electronics in the UAE.
+          choosing where to shop online in the UAE.
         </p>
       </div>
 

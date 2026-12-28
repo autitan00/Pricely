@@ -8,7 +8,7 @@ import { createMetadata } from "@/lib/seo";
 import { PRICE_CACHE_TTL_HOURS } from "@/lib/price-config";
 
 export const metadata: Metadata = createMetadata({
-  title: "About Pricely — How we rank UAE electronics offers",
+  title: "About Pricely — How we rank UAE offers",
   description:
     "How Pricely ranks offers strictly by total landed cost, handles live UAE price feeds and seller trust, and where the prototype stops.",
   path: "/about",
@@ -19,7 +19,7 @@ export default function AboutPage() {
     <InfoPage
       eyebrow="About Pricely"
       title="Price confidence, without paid placement"
-      intro="Pricely is a UAE-first price comparison and seller-trust tool for electronics. We do one job carefully: show you the total landed cost of every offer, then give you the context to judge the seller and warranty."
+      intro="Pricely is a UAE-first price comparison and seller-trust tool for every product category. We do one job carefully: show you the total landed cost of every offer, then give you the context to judge the seller and warranty."
     >
       <InfoSection title="How offers are ranked">
         <p>
