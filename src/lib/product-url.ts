@@ -79,6 +79,12 @@ const STOP_SEGMENTS = new Set([
 
 const STOP_WORDS = new Set([
   "dp",
+  "p",
+  "pr",
+  "buy",
+  "shop",
+  "product",
+  "item",
   "ref",
   "refs",
   "utm",

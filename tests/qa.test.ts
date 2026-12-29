@@ -45,6 +45,10 @@ const AFFILIATE_ENV_KEYS = [
   "AFFILIATE_SHARAFDG_TEMPLATE",
   "AFFILIATE_CARREFOUR_TEMPLATE",
   "AFFILIATE_MICROLESS_TEMPLATE",
+  "AFFILIATE_DOMAIN_TEMPLATES_JSON",
+  "SOVRN_COMMERCE_KEY",
+  "SKIMLINKS_ID",
+  "AFFILIATE_EXCLUDED_DOMAINS",
 ] as const;
 
 function clearAffiliateEnv(): Record<string, undefined> {
@@ -434,6 +438,60 @@ test("product-url rejects non-web schemes instead of treating them as queries", 
 /*  2. affiliate wrapping + destination resolution                            */
 /* -------------------------------------------------------------------------- */
 
+test("product-url reads readable names from any UAE store, including non-electronics", () => {
+  const cases: [string, string, string][] = [
+    [
+      "https://www.sephora.ae/en/dior-sauvage-eau-de-parfum-100ml/p/123456.html",
+      "sephora.ae",
+      "dior sauvage eau de parfum 100ml",
+    ],
+    [
+      "https://www.namshi.com/uae-en/buy-nike-air-zoom-pegasus-41-running-shoes-size-42-p-123456/",
+      "namshi.com",
+      "nike air zoom pegasus 41 running shoes size 42",
+    ],
+    [
+      "https://www.ounass.ae/en/dior-sauvage-eau-de-parfum-100ml/p/123456",
+      "ounass.ae",
+      "dior sauvage eau de parfum 100ml",
+    ],
+    [
+      "https://www.mumzworld.com/en/pampers-baby-dry-pants-size-4-pack-of-3/p/123456",
+      "mumzworld.com",
+      "pampers baby dry pants size 4 pack of 3",
+    ],
+    [
+      "https://www.ikea.com/ae/en/p/malm-bed-frame-white-12345678/",
+      "ikea.com",
+      "malm bed frame white",
+    ],
+    [
+      "https://ae.iherb.com/pr/now-foods-gold-standard-whey-1kg/12345",
+      "ae.iherb.com",
+      "now foods gold standard whey 1kg",
+    ],
+    [
+      "https://www.homecentre.com/ae/en/home-decor/malm-bed-frame-white-12345678/",
+      "homecentre.com",
+      "malm bed frame white",
+    ],
+    [
+      "https://www.someuae.com/shop/york-fitness-dumbbell-set-20kg",
+      "someuae.com",
+      "york fitness dumbbell set 20kg",
+    ],
+  ];
+
+  for (const [input, host, expected] of cases) {
+    const parsed = parseSearchInput(input);
+    assert.equal(parsed.kind, "url", input);
+    assert.equal(parsed.host, host, input);
+    assert.equal(parsed.query, expected, input);
+    assert.equal(parsed.needsModel, undefined, input);
+    assert.equal(resolveSearchQuery(input), expected, input);
+  }
+});
+
 test("affiliate wrapper leaves URLs untouched when env is unset", async () => {
   await withEnv(clearAffiliateEnv(), () => {
     const amazon = "https://www.amazon.ae/dp/B0CHX1W1XY";
@@ -527,6 +585,136 @@ test("deep-link templates wrap only matching hosts and reject unsafe templates",
       },
     );
   }
+});
+
+test("domain-template JSON wraps any store with exact/longest domain matching", async () => {
+  const sephora =
+    "https://www.sephora.ae/en/dior-sauvage-eau-de-parfum-100ml/p/123456.html";
+  const templates = JSON.stringify({
+    "sephora.ae": "https://track.partner.ae/click?aff=one&u={url}",
+    "shop.sephora.ae": "https://track.partner.ae/click?aff=two&u={url}",
+  });
+
+  await withEnv(
+    { ...clearAffiliateEnv(), AFFILIATE_DOMAIN_TEMPLATES_JSON: templates },
+    () => {
+      assert.equal(
+        wrapAffiliateUrl(sephora, "Sephora UAE"),
+        `https://track.partner.ae/click?aff=one&u=${encodeURIComponent(sephora)}`,
+      );
+      const sub = "https://shop.sephora.ae/en/perfume/p/1";
+      assert.equal(
+        wrapAffiliateUrl(sub, "Sephora"),
+        `https://track.partner.ae/click?aff=two&u=${encodeURIComponent(sub)}`,
+        "longest matching domain wins",
+      );
+      assert.equal(
+        wrapAffiliateUrl("https://www.sephora.ae.evil.com/p/1", "Sephora"),
+        "https://www.sephora.ae.evil.com/p/1",
+        "subdomain spoof never matches",
+      );
+    },
+  );
+
+  await withEnv(
+    {
+      ...clearAffiliateEnv(),
+      AFFILIATE_DOMAIN_TEMPLATES_JSON: JSON.stringify({
+        "sephora.ae": "javascript:alert({url})",
+        "noon.com": "https://tracker.partner.ae/click?u={url}",
+      }),
+    },
+    () => {
+      const noon = "https://www.noon.com/uae-en/x/p/ABC/";
+      assert.equal(wrapAffiliateUrl(sephora, "Sephora"), sephora);
+      assert.equal(
+        wrapAffiliateUrl(noon, "Noon"),
+        `https://tracker.partner.ae/click?u=${encodeURIComponent(noon)}`,
+        "valid entry still works when another is invalid",
+      );
+    },
+  );
+});
+
+test("catch-all networks apply only after Amazon and domain templates", async () => {
+  const noon = "https://www.noon.com/uae-en/x/p/ABC/";
+  const amazon = "https://www.amazon.ae/dp/B0CHX1W1XY";
+
+  await withEnv(
+    { ...clearAffiliateEnv(), SOVRN_COMMERCE_KEY: "dummy-key" },
+    () => {
+      assert.equal(
+        wrapAffiliateUrl(noon, "Noon"),
+        `https://redirect.viglink.com?key=dummy-key&u=${encodeURIComponent(noon)}`,
+      );
+    },
+  );
+
+  await withEnv(
+    {
+      ...clearAffiliateEnv(),
+      SOVRN_COMMERCE_KEY: "dummy-key",
+      SKIMLINKS_ID: "skim-1",
+      AMAZON_AE_TAG: "dummy-21",
+    },
+    () => {
+      assert.equal(
+        wrapAffiliateUrl(amazon, "Amazon.ae"),
+        "https://www.amazon.ae/dp/B0CHX1W1XY/ref=nosim?tag=dummy-21",
+        "Amazon tag outranks the catch-all",
+      );
+      assert.equal(
+        wrapAffiliateUrl(noon, "Noon"),
+        `https://redirect.viglink.com?key=dummy-key&u=${encodeURIComponent(noon)}`,
+        "Sovrn is used before Skimlinks",
+      );
+    },
+  );
+
+  await withEnv(
+    { ...clearAffiliateEnv(), SKIMLINKS_ID: "skim-1" },
+    () => {
+      assert.equal(
+        wrapAffiliateUrl(noon, "Noon"),
+        `https://go.skimresources.com/?id=skim-1&url=${encodeURIComponent(noon)}`,
+      );
+    },
+  );
+
+  await withEnv(
+    {
+      ...clearAffiliateEnv(),
+      AFFILIATE_NOON_TEMPLATE: "https://track.noon.ae/click?u={url}",
+      SOVRN_COMMERCE_KEY: "dummy-key",
+    },
+    () => {
+      assert.equal(
+        wrapAffiliateUrl(noon, "Noon"),
+        `https://track.noon.ae/click?u=${encodeURIComponent(noon)}`,
+        "domain template outranks the catch-all",
+      );
+    },
+  );
+});
+
+test("excluded domains are never wrapped and host spoofs are rejected", async () => {
+  const noon = "https://www.noon.com/uae-en/x/p/ABC/";
+  await withEnv(
+    {
+      ...clearAffiliateEnv(),
+      AFFILIATE_NOON_TEMPLATE: "https://track.noon.ae/click?u={url}",
+      SOVRN_COMMERCE_KEY: "dummy-key",
+      AFFILIATE_EXCLUDED_DOMAINS: "example.org, noon.com",
+    },
+    () => {
+      assert.equal(wrapAffiliateUrl(noon, "Noon"), noon);
+      assert.equal(
+        wrapAffiliateUrl("https://noon.com.evil.com/uae-en/x/p/ABC/", "Noon"),
+        `https://redirect.viglink.com?key=dummy-key&u=${encodeURIComponent("https://noon.com.evil.com/uae-en/x/p/ABC/")}`,
+        "spoof host is not treated as noon.com; catch-all may still apply",
+      );
+    },
+  );
 });
 
 test("URL validators reject unsafe or placeholder destinations", () => {
@@ -783,6 +971,47 @@ test("rankShoppingResults prefers UAE stores over import marketplaces", () => {
   );
   assert.equal(ranked[0].result.source, "Amazon.ae");
   assert.equal(ranked[ranked.length - 1].result.source, "eBay");
+});
+
+test("rankShoppingResults preserves non-electronics volume, size and pack attributes", () => {
+  const perfume = live.rankShoppingResults(
+    [
+      {
+        title: "Dior Sauvage Eau de Parfum 50ml",
+        source: "Amazon.ae",
+        link: "https://www.amazon.ae/dp/B000000001",
+      },
+      {
+        title: "Dior Sauvage Eau de Parfum 100 ml",
+        source: "Noon",
+        link: "https://www.noon.com/uae-en/dior-sauvage/p/ABC/",
+      },
+      {
+        title: "Dior Sauvage Eau de Toilette 100ml",
+        source: "Sephora UAE",
+        link: "https://www.sephora.ae/en/dior-sauvage-edt-100ml/p/1",
+      },
+    ],
+    "Dior Sauvage 100ml EDP",
+  );
+  assert.equal(perfume[0].result.title, "Dior Sauvage Eau de Parfum 100 ml");
+
+  const shoes = live.rankShoppingResults(
+    [
+      {
+        title: "Nike Air Zoom Pegasus 41 Running Shoes Size 44",
+        source: "Namshi",
+        link: "https://www.namshi.com/uae-en/nike-pegasus-41/p/1",
+      },
+      {
+        title: "Nike Air Zoom Pegasus 41 Running Shoes Size 42",
+        source: "Amazon.ae",
+        link: "https://www.amazon.ae/dp/B000000002",
+      },
+    ],
+    "Nike Pegasus 41 Size 42",
+  );
+  assert.equal(shoes[0].result.source, "Amazon.ae");
 });
 
 test("parseImmersiveProduct rejects merchant search pages as direct_product", () => {

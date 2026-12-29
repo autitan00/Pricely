@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   if (!normalized) {
     return NextResponse.json(
       {
-        error: "Missing search query. Use /api/compare?q=iPhone%2016%20128GB",
+        error: "Missing search query. Use /api/compare?q=dior%20sauvage%20100ml",
       },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );

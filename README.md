@@ -35,7 +35,10 @@ bun tests/price-pipeline.test.ts   # mocked price pipeline + cron tests
 | `CRON_SECRET` | Long random string (e.g. `openssl rand -hex 32`) protecting `GET /api/cron/refresh-prices`. Send as `Authorization: Bearer <CRON_SECRET>`. If unset in production the endpoint fails closed with `401`. |
 | `SERPAPI_MAX_STORE_PAGES` | Max `google_immersive_product` store pages fetched per product (1–5, default `3`). |
 | `AMAZON_AE_TAG` | Optional Amazon.ae Associates tag (e.g. `yourtag-21`). When unset, Amazon URLs are returned untouched. |
-| `AFFILIATE_NOON_TEMPLATE`, `AFFILIATE_JUMBO_TEMPLATE`, `AFFILIATE_SHARAFDG_TEMPLATE`, `AFFILIATE_CARREFOUR_TEMPLATE`, `AFFILIATE_MICROLESS_TEMPLATE` | Optional deep-link templates. Must be `https://` and contain `{url}`; the validated product URL is URL-encoded into the placeholder. Unset or invalid templates leave merchant URLs untouched. |
+| `AFFILIATE_NOON_TEMPLATE`, `AFFILIATE_JUMBO_TEMPLATE`, `AFFILIATE_SHARAFDG_TEMPLATE`, `AFFILIATE_CARREFOUR_TEMPLATE`, `AFFILIATE_MICROLESS_TEMPLATE` | Optional per-retailer deep-link templates. Must be `https://` and contain `{url}`; the validated product URL is URL-encoded into the placeholder. Unset or invalid templates leave merchant URLs untouched. |
+| `AFFILIATE_DOMAIN_TEMPLATES_JSON` | Optional JSON object mapping a hostname to an `https://` template containing `{url}`, for any-store coverage. Exact or subdomain match, longest domain wins; spoofs such as `noon.com.evil.com` never match. |
+| `SOVRN_COMMERCE_KEY` / `SKIMLINKS_ID` | Optional catch-all sub-affiliate network credentials. Applied only when no Amazon tag or domain template matches. |
+| `AFFILIATE_EXCLUDED_DOMAINS` | Optional comma-separated hostnames that must never be wrapped by any layer. |
 
 ## Live price pipeline
 
@@ -60,9 +63,12 @@ bun tests/price-pipeline.test.ts   # mocked price pipeline + cron tests
 
 All outbound retailer links go through `src/lib/affiliates/wrapLink.ts` and
 `src/lib/offer-links.ts`. With no affiliate env vars set, merchant URLs are
-returned byte-for-byte. Configured tags/templates only wrap validated HTTPS URLs
-on the matching retailer host; ranking is always by total landed cost and never
-by commission. Invalid or non-HTTPS destinations fall back to a safe retailer
+returned byte-for-byte. The wrapper is a three-layer waterfall: (1) the
+Amazon.ae Associate tag, (2) exact/subdomain domain templates, and (3) optional
+Sovrn/Skimlinks catch-all networks. `AFFILIATE_EXCLUDED_DOMAINS` is honoured
+before any wrapping. Configured layers only wrap validated HTTPS URLs on the
+matching retailer host; ranking is always by total landed cost and never by
+commission. Invalid or non-HTTPS destinations fall back to a safe retailer
 search URL (or Google Shopping), never an empty/relative/unsafe link.
 
 ## Scheduled refresh

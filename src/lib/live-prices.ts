@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
   buildRetailerSearchUrl,
@@ -23,6 +23,7 @@ import type {
   PriceHistorySnapshot,
   Product,
   ProductIcon,
+  ProductWithOffers,
   ShopTrustRecord,
   Store,
   StoreType,
@@ -994,7 +995,7 @@ function mapProductRow(row: ProductRow): Product {
     icon: inferIcon(text, category),
     specs: [],
     blurb:
-      "Live UAE offers aggregated from Google Shopping. Confirm the exact variant (storage, colour, region) and current stock on the retailer's page before buying.",
+      "Live UAE offers aggregated from Google Shopping. Confirm the exact variant (size, volume, colour or model) and current stock on the retailer's page before buying.",
     rating: 0,
     reviewCount: 0,
     trending: false,
@@ -1534,6 +1535,58 @@ export function buildFallbackResponse(
   };
 }
 
+/**
+ * Recently compared live products, newest first, with their cheapest offers.
+ *
+ * Uses the service-role client when configured, otherwise the public anon
+ * client (RLS allows reads). Any missing env or query error returns `[]` so the
+ * homepage can fall back to the clearly-labelled sample grid.
+ */
+export async function getRecentlyComparedLiveProducts(
+  limit = 6,
+): Promise<ProductWithOffers[]> {
+  let client: SupabaseClient | null = getSupabaseServerClient();
+  if (!client) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) return [];
+    client = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+
+  try {
+    const { data, error } = await client
+      .from("products")
+      .select(
+        "id,slug,query_normalized,title,image_url,category,last_fetched_at,offers(id,product_id,retailer_name,base_price_aed,shipping_aed,total_price_aed,condition,warranty_type,in_stock,product_url,trustpilot_search_url,link_type,fetched_at)",
+      )
+      .order("last_fetched_at", { ascending: false })
+      .limit(Math.max(1, Math.min(limit, 12)));
+
+    if (error || !Array.isArray(data)) return [];
+
+    return (data as unknown[])
+      .map((raw) => {
+        const row = raw as ProductRow & { offers?: unknown };
+        const product = mapProductRow(row);
+        const offerRows = Array.isArray(row.offers) ? row.offers : [];
+        const offers = offerRows
+          .map((offer) => mapOfferRow(offer as OfferRow, product))
+          .sort(
+            (a, b) =>
+              (a.totalPriceAed ?? a.basePriceAed + a.shippingAed) -
+              (b.totalPriceAed ?? b.basePriceAed + b.shippingAed),
+          )
+          .slice(0, 5);
+        return { ...product, offers };
+      })
+      .filter((product) => product.offers.length > 0);
+  } catch {
+    return [];
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*  main entry point                                                          */
 /* -------------------------------------------------------------------------- */
@@ -1680,7 +1733,7 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
     icon: inferIcon(`${parsed.title} ${queryNormalized}`, category),
     specs: [],
     blurb:
-      "Live UAE offers aggregated from Google Shopping. Confirm the exact variant (storage, colour, region) and current stock on the retailer's page before buying.",
+      "Live UAE offers aggregated from Google Shopping. Confirm the exact variant (size, volume, colour or model) and current stock on the retailer's page before buying.",
     rating: 0,
     reviewCount: 0,
     trending: false,

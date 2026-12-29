@@ -13,9 +13,11 @@ import {
   getProductView,
   lowestTotal,
   priceRange,
+  productViews,
   totalCost,
   trendingProducts,
 } from "@/lib/mock-data";
+import { getRecentlyComparedLiveProducts } from "@/lib/live-prices";
 import { homepageSchema } from "@/lib/seo";
 import {
   SITE_DEFAULT_TITLE,
@@ -48,14 +50,31 @@ const facts = [
   "Warranty and seller type shown on every offer",
 ];
 
-export default function Home() {
-  const snapshot = getProductView("iphone-16-128gb") ?? trendingProducts[0];
+export default async function Home() {
+  const snapshot =
+    getProductView("dior-sauvage-eau-de-parfum-100ml") ?? trendingProducts[0];
   const snapshotRange = priceRange(snapshot);
   const snapshotSave = Math.max(0, snapshotRange.max - snapshotRange.min);
   const snapshotOffers = [...snapshot.offers]
     .filter((offer) => offer.inStock)
     .sort((a, b) => totalCost(a) - totalCost(b))
     .slice(0, 3);
+
+  let recentLive = await getRecentlyComparedLiveProducts(6);
+  if (recentLive.length === 0) recentLive = [];
+
+  const sampleGrid = (() => {
+    const seen = new Set<string>();
+    const picks = [] as typeof productViews;
+    for (const product of [...trendingProducts, ...productViews]) {
+      if (seen.has(product.category)) continue;
+      seen.add(product.category);
+      picks.push(product);
+      if (picks.length >= 6) break;
+    }
+    return picks;
+  })();
+  const recentProducts = recentLive.length > 0 ? recentLive : sampleGrid;
 
   return (
     <>
@@ -64,17 +83,18 @@ export default function Home() {
       <section className="border-b border-line bg-white">
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            UAE · AED · Electronics price comparison
+            UAE · AED · Multi-category price comparison
           </p>
 
           <div className="mt-3 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
             <div className="min-w-0">
               <h1 className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-navy sm:text-4xl">
-                Compare electronics prices across UAE stores
+                Compare prices across UAE stores
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
-                Search a model or paste any store link. We compare total landed cost —
-                item price plus shipping — and sort by the cheapest delivered offer.
+                Search any product, brand or model, or paste a link from any store.
+                We compare total landed cost — item price plus shipping — and sort
+                by the cheapest delivered offer.
               </p>
 
               <div className="mt-6 w-full min-w-0 max-w-2xl">
@@ -88,7 +108,7 @@ export default function Home() {
                 {categories.map((category) => (
                   <Link
                     key={category.name}
-                    href={`/search?category=${encodeURIComponent(category.name)}`}
+                    href={`/search?q=${encodeURIComponent(category.query)}`}
                     className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-slate-300 hover:bg-mist"
                   >
                     <ProductGlyph
@@ -188,10 +208,12 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-navy sm:text-2xl">
-                Recently tracked
+                Recently compared
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Popular models with UAE store comparisons.
+                {recentLive.length > 0
+                  ? "Live products compared across UAE stores, newest first."
+                  : "A cross-category sample of products with UAE store comparisons."}
               </p>
             </div>
             <Link
@@ -203,14 +225,15 @@ export default function Home() {
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {trendingProducts.map((product) => (
+            {recentProducts.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
           </div>
 
           <p className="mt-6 border-t border-line pt-4 text-xs text-slate-500">
-            Sample catalogue shown until live prices are fetched for a product. Every
-            total includes shipping.
+            {recentLive.length > 0
+              ? "Live prices are cached and refreshed automatically. Every total includes shipping."
+              : "Sample catalogue shown until live prices are compared for a product. Every total includes shipping."}
           </p>
         </div>
       </section>

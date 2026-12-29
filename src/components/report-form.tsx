@@ -197,7 +197,7 @@ export function ReportForm() {
               id="report-reference"
               value={reference}
               onChange={(event) => setReference(event.target.value)}
-              placeholder="e.g. noon.com · iPhone 16 128GB or a product URL"
+              placeholder="e.g. noon.com · product name or a product URL"
               maxLength={300}
               className="mt-1.5 h-10 border-line bg-white text-sm text-navy shadow-none focus-visible:border-electric"
             />

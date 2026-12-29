@@ -115,7 +115,7 @@ export function TrustCheckTool() {
                 id="trust-check-input"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="e.g. cheap-electronics-store.ae or a store name"
+                placeholder="e.g. a store domain or a store name"
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
