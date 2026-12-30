@@ -458,7 +458,6 @@ export const mockProducts: Product[] = [
   {
     id: "prd_xm5",
     slug: "sony-wh-1000xm5",
-    imageUrl: "/images/products/sony-wh-1000xm5.jpg",
     name: "Sony WH-1000XM5 Wireless Headphones",
     exactModelNumber: "WH1000XM5B",
     gtinBarcode: "4548736132433",
@@ -510,7 +509,6 @@ export const mockProducts: Product[] = [
   {
     id: "prd_xps13",
     slug: "dell-xps-13-plus",
-    imageUrl: "/images/products/dell-xps-13.jpg",
     name: "Dell XPS 13 Plus (i7/16GB/512GB)",
     exactModelNumber: "XPS13P-9340",
     gtinBarcode: "5397184777341",

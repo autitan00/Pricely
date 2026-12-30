@@ -21,7 +21,7 @@ import { ReportIssueDialog } from "@/components/comparison/report-issue-dialog";
 import { TrustSheet } from "@/components/comparison/trust-sheet";
 import { ConditionBadge, WarrantyBadge } from "@/components/offer-badges";
 import { PriceHistoryCard } from "@/components/price-history-card";
-import { ProductVisual } from "@/components/product-visual";
+import { ProductGallery } from "@/components/product-gallery";
 import { JsonLd } from "@/components/seo/json-ld";
 import { StoreLogo } from "@/components/store-logo";
 import { TargetPriceAlert } from "@/components/target-price-alert";
@@ -188,14 +188,17 @@ export function ProductComparison({
       </nav>
 
       <header className="mt-3 grid gap-5 rounded-lg border border-line bg-white p-4 sm:p-5 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-6">
-        <div className="rounded-md border border-line bg-white p-2">
-          <ProductVisual
+        <div className="min-w-0">
+          <ProductGallery
             icon={product.icon}
-            imageUrl={product.imageUrl}
-            label={product.isLive ? undefined : "Sample photo"}
-            className="aspect-[4/3] w-full"
-            imageClassName="p-4 sm:p-6"
-            iconClassName="size-20"
+            images={
+              product.images?.length
+                ? product.images
+                : product.imageUrl
+                  ? [product.imageUrl]
+                  : []
+            }
+            name={product.name}
           />
         </div>
 

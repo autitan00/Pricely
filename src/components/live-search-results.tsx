@@ -92,7 +92,7 @@ function SearchResultsSkeleton({ query }: { query: string }) {
             key={index}
             className="rounded-lg border border-line bg-white p-4"
           >
-            <Skeleton className="aspect-[4/3] w-full rounded-md" />
+            <Skeleton className="aspect-square w-full rounded-md" />
             <div className="mt-4 flex justify-between">
               <Skeleton className="h-3 w-20" />
               <Skeleton className="h-3 w-12" />

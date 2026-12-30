@@ -123,6 +123,8 @@ export interface Product {
   tag?: string;
   /** Product image from the live price feed (when available). */
   imageUrl?: string;
+  /** Up to six validated real photos for the detail-page gallery (best first). */
+  images?: string[];
   /** True when the product was created from live UAE shopping results. */
   isLive?: boolean;
 }

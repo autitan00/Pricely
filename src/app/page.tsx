@@ -52,7 +52,7 @@ const facts = [
 
 export default async function Home() {
   const snapshot =
-    getProductView("dior-sauvage-eau-de-parfum-100ml") ?? trendingProducts[0];
+    getProductView("iphone-16-128gb") ?? trendingProducts[0];
   const snapshotRange = priceRange(snapshot);
   const snapshotSave = Math.max(0, snapshotRange.max - snapshotRange.min);
   const snapshotOffers = [...snapshot.offers]
@@ -66,12 +66,17 @@ export default async function Home() {
   const sampleGrid = (() => {
     const seen = new Set<string>();
     const picks = [] as typeof productViews;
-    for (const product of [...trendingProducts, ...productViews]) {
-      if (seen.has(product.category)) continue;
-      seen.add(product.category);
+    const add = (product: (typeof productViews)[number]) => {
+      if (picks.length >= 6 || seen.has(product.slug)) return;
+      seen.add(product.slug);
       picks.push(product);
-      if (picks.length >= 6) break;
+    };
+    // Prefer products with a real, verified photo so the fallback grid reads as
+    // a retail catalogue, not a set of empty icon boxes.
+    for (const product of [...trendingProducts, ...productViews]) {
+      if (product.imageUrl) add(product);
     }
+    for (const product of productViews) add(product);
     return picks;
   })();
   const recentProducts = recentLive.length > 0 ? recentLive : sampleGrid;
@@ -136,6 +141,7 @@ export default async function Home() {
                 <ProductVisual
                   icon={snapshot.icon}
                   imageUrl={snapshot.imageUrl}
+                  alt={snapshot.name}
                   className="size-16 shrink-0"
                   imageClassName="p-1.5"
                 />
@@ -213,7 +219,7 @@ export default async function Home() {
               <p className="mt-1 text-sm text-slate-500">
                 {recentLive.length > 0
                   ? "Live products compared across UAE stores, newest first."
-                  : "A cross-category sample of products with UAE store comparisons."}
+                  : "A sample of products with UAE store comparisons."}
               </p>
             </div>
             <Link

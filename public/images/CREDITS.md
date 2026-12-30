@@ -34,6 +34,7 @@ also shown in the site footer and, for editorial covers, on the Guides page.
 - CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
 - CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
 
-Product photographs illustrate the type of product being compared. They may show a
-different colour or a related model, and are not a guarantee of the exact listing
-being sold by a retailer.
+Product photographs show the exact model listed wherever a freely licensed photo is
+available. Products without a verified exact-model photo use an editorial text
+placeholder instead of a substitute image. A different colourway of the same model
+is acceptable; a different model is not.

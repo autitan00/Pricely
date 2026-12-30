@@ -6,6 +6,7 @@ import {
   wrapAffiliateUrl,
 } from "@/lib/affiliates/wrapLink";
 import { mockStores, productViews, storeMap } from "@/lib/mock-data";
+import { selectProductImages } from "@/lib/product-images";
 import { resolveSearchQuery } from "@/lib/product-url";
 import {
   PRICE_CACHE_TTL_HOURS,
@@ -366,6 +367,8 @@ interface RawShoppingResult {
   direct_link?: string;
   image?: string;
   thumbnail?: string;
+  /** Multiple candidate photos, ordered by SerpApi (canonical shot first). */
+  thumbnails?: string[];
   second_hand_condition?: string;
   condition?: string;
   /** SerpApi product grouping fields — used to keep one exact product family. */
@@ -387,6 +390,8 @@ interface RawImmersiveProductResults {
   title?: string;
   image?: string;
   thumbnail?: string;
+  /** Merchant media first, Google thumbnails after. Often 1500px+ originals. */
+  thumbnails?: string[];
   stores?: RawImmersiveStore[];
   /** Present when SerpApi has another page of store offers for this product. */
   stores_next_page_token?: string;
@@ -416,6 +421,8 @@ export interface ParsedLiveOffer {
 export interface ParsedLiveResult {
   title: string;
   imageUrl: string | null;
+  /** Up to six validated real photos for the product gallery, best first. */
+  images?: string[];
   offers: ParsedLiveOffer[];
   /** Token used to fetch the exact product's stores, when one was available. */
   productToken: string | null;
@@ -646,7 +653,7 @@ function parseShoppingResults(
 ): ParsedLiveResult {
   const offers: ParsedLiveOffer[] = [];
   let title = "";
-  let imageUrl: string | null = null;
+  const imageCandidates: string[] = [];
   const seen = new Set<string>();
 
   for (const item of scopeToProductGroup(results)) {
@@ -675,12 +682,9 @@ function parseShoppingResults(
     if (!title && typeof item.title === "string" && item.title.trim()) {
       title = item.title.trim();
     }
-    if (!imageUrl) {
-      const candidate = item.image || item.thumbnail;
-      if (typeof candidate === "string" && /^https?:\/\//i.test(candidate)) {
-        imageUrl = candidate;
-      }
-    }
+    if (typeof item.image === "string") imageCandidates.push(item.image);
+    if (Array.isArray(item.thumbnails)) imageCandidates.push(...item.thumbnails);
+    if (typeof item.thumbnail === "string") imageCandidates.push(item.thumbnail);
 
     offers.push({
       retailerName,
@@ -696,9 +700,12 @@ function parseShoppingResults(
 
   offers.sort((a, b) => a.totalPriceAed - b.totalPriceAed);
 
+  const images = selectProductImages(imageCandidates, 6);
+
   return {
     title: (title || humanizeQuery(query)).slice(0, 160),
-    imageUrl,
+    imageUrl: images[0] ?? null,
+    images,
     offers,
     productToken: null,
     totalStores: offers.length,
@@ -772,10 +779,14 @@ export function parseImmersiveProduct(
 
   offers.sort((a, b) => a.totalPriceAed - b.totalPriceAed);
 
-  const imageCandidate =
-    (typeof product.image === "string" && product.image) ||
-    (typeof product.thumbnail === "string" && product.thumbnail) ||
-    null;
+  // `product_results.thumbnails[]` leads with the merchant's own media, so
+  // prefer it over the single `image`/`thumbnail` fields before ranking.
+  const imageCandidates: unknown[] = [
+    ...(Array.isArray(product.thumbnails) ? product.thumbnails : []),
+    product.image,
+    product.thumbnail,
+  ];
+  const images = selectProductImages(imageCandidates, 6);
 
   const nextPageToken =
     typeof product.stores_next_page_token === "string" &&
@@ -788,10 +799,8 @@ export function parseImmersiveProduct(
       (typeof product.title === "string" && product.title.trim()) ||
       humanizeQuery(query)
     ).slice(0, 160),
-    imageUrl:
-      imageCandidate && /^https?:\/\//i.test(imageCandidate)
-        ? imageCandidate
-        : null,
+    imageUrl: images[0] ?? null,
+    images,
     offers,
     productToken: null,
     nextPageToken,
@@ -959,6 +968,8 @@ interface ProductRow {
   query_normalized: string;
   title: string;
   image_url: string | null;
+  /** Optional gallery column; older rows/projects may not have it yet. */
+  image_urls?: string[] | null;
   category: string | null;
   last_fetched_at: string;
   created_at?: string;
@@ -1000,6 +1011,13 @@ function mapProductRow(row: ProductRow): Product {
     reviewCount: 0,
     trending: false,
     imageUrl: row.image_url ?? undefined,
+    images: selectProductImages(
+      [
+        ...(Array.isArray(row.image_urls) ? row.image_urls : []),
+        row.image_url,
+      ],
+      6,
+    ),
     isLive: true,
   };
 }
@@ -1263,22 +1281,40 @@ async function persistLiveResult(
   const slug = slugifyQuery(queryNormalized);
   const category = inferCategory(`${parsed.title} ${queryNormalized}`);
 
-  const { data: productRowData, error: productError } = await supabase
+  const basePayload = {
+    query_normalized: queryNormalized,
+    slug,
+    title: parsed.title,
+    image_url: parsed.imageUrl,
+    category,
+    last_fetched_at: nowIso,
+    updated_at: nowIso,
+  };
+  const gallery = selectProductImages(parsed.images ?? [], 6);
+
+  // `image_urls` is an optional gallery column. Projects that have not run the
+  // migration yet must keep working, so retry without it when Postgres rejects
+  // the unknown column.
+  let upsert = await supabase
     .from("products")
     .upsert(
-      {
-        query_normalized: queryNormalized,
-        slug,
-        title: parsed.title,
-        image_url: parsed.imageUrl,
-        category,
-        last_fetched_at: nowIso,
-        updated_at: nowIso,
-      },
+      (gallery.length > 0
+        ? { ...basePayload, image_urls: gallery }
+        : basePayload) as typeof basePayload,
       { onConflict: "query_normalized" },
     )
     .select()
     .single();
+
+  if ((upsert.error || !upsert.data) && gallery.length > 0) {
+    upsert = await supabase
+      .from("products")
+      .upsert(basePayload, { onConflict: "query_normalized" })
+      .select()
+      .single();
+  }
+
+  const { data: productRowData, error: productError } = upsert;
 
   if (productError || !productRowData) {
     console.error("[compare] failed to upsert product", productError?.message);
@@ -1738,6 +1774,7 @@ export async function getComparison(rawQuery: string): Promise<CompareResponse> 
     reviewCount: 0,
     trending: false,
     imageUrl: parsed.imageUrl ?? undefined,
+    images: selectProductImages(parsed.images ?? [], 6),
     isLive: true,
   };
 

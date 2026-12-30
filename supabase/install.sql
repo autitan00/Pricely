@@ -13,6 +13,7 @@ create table if not exists public.products (
   query_normalized text not null unique,
   title text not null,
   image_url text,
+  image_urls text[],
   category text,
   last_fetched_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
@@ -21,6 +22,10 @@ create table if not exists public.products (
 
 create index if not exists products_last_fetched_at_idx
   on public.products (last_fetched_at);
+
+-- Existing installs created before the gallery column existed.
+alter table public.products
+  add column if not exists image_urls text[];
 
 -- Offers ---------------------------------------------------------------------
 create table if not exists public.offers (

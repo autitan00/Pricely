@@ -10,6 +10,10 @@ import {
 } from "@/lib/affiliates/wrapLink";
 import { resolveOfferDestination, resolveStoreWebsite } from "@/lib/offer-links";
 import { productViews } from "@/lib/mock-data";
+import {
+  isUsableProductImageUrl,
+  selectProductImages,
+} from "@/lib/product-images";
 import { parseSearchInput, resolveSearchQuery } from "@/lib/product-url";
 import { SERPAPI_MAX_STORE_PAGES } from "@/lib/price-config";
 import { resolveSiteUrl } from "@/lib/site-config";
@@ -1728,4 +1732,78 @@ test("resolveSiteUrl normalizes configured and deployment URLs", async () => {
       assert.equal(resolveSiteUrl(), "http://localhost:4321");
     },
   );
+});
+
+/* -------------------------------------------------------------------------- */
+/*  product image selection                                                   */
+/* -------------------------------------------------------------------------- */
+
+test("isUsableProductImageUrl accepts real HTTPS photos only", () => {
+  assert.equal(
+    isUsableProductImageUrl("https://m.media-amazon.com/images/I/511YIUkcBYL.jpg"),
+    true,
+  );
+  assert.equal(isUsableProductImageUrl("http://cdn.example.com/photo.jpg"), false);
+  assert.equal(isUsableProductImageUrl("data:image/png;base64,AAAA"), false);
+  assert.equal(isUsableProductImageUrl("https://cdn.example.com/icon.svg"), false);
+  assert.equal(isUsableProductImageUrl("https://cdn.example.com/1x1.gif"), false);
+  assert.equal(isUsableProductImageUrl("https://cdn.example.com/spacer.png"), false);
+  assert.equal(isUsableProductImageUrl("not a url"), false);
+  assert.equal(isUsableProductImageUrl(undefined), false);
+});
+
+test("selectProductImages prefers merchant originals over Google thumbnails", () => {
+  const images = selectProductImages([
+    "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:abc",
+    "https://m.media-amazon.com/images/I/511YIUkcBYL.jpg",
+    "https://serpapi.com/images/url/xyz",
+  ]);
+
+  assert.equal(images[0], "https://m.media-amazon.com/images/I/511YIUkcBYL.jpg");
+  assert.equal(images.length, 3);
+});
+
+test("selectProductImages de-duplicates, filters unsafe URLs and caps at six", () => {
+  const candidates = [
+    "https://cdn.example.com/a.jpg",
+    "https://cdn.example.com/a.jpg",
+    "http://cdn.example.com/insecure.jpg",
+    "https://cdn.example.com/icon.svg",
+    "https://cdn.example.com/b.jpg",
+    "https://cdn.example.com/c.jpg",
+    "https://cdn.example.com/d.jpg",
+    "https://cdn.example.com/e.jpg",
+    "https://cdn.example.com/f.jpg",
+    "https://cdn.example.com/g.jpg",
+  ];
+
+  const images = selectProductImages(candidates, 6);
+  assert.equal(images.length, 6);
+  assert.equal(new Set(images).size, 6);
+  assert.ok(!images.includes("http://cdn.example.com/insecure.jpg"));
+  assert.ok(!images.includes("https://cdn.example.com/icon.svg"));
+  assert.equal(images[0], "https://cdn.example.com/a.jpg");
+});
+
+test("parseImmersiveProduct exposes a gallery from product_results.thumbnails", () => {
+  const parsed = live.parseImmersiveProduct(
+    {
+      product_results: {
+        title: "Apple iPhone 16 128GB",
+        thumbnails: [
+          "https://m.media-amazon.com/images/I/511YIUkcBYL.jpg",
+          "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:def",
+          "http://insecure.example.com/photo.jpg",
+        ],
+        stores: [],
+      },
+    },
+    "iPhone 16 128GB",
+  );
+
+  assert.equal(parsed.imageUrl, "https://m.media-amazon.com/images/I/511YIUkcBYL.jpg");
+  assert.deepEqual(parsed.images, [
+    "https://m.media-amazon.com/images/I/511YIUkcBYL.jpg",
+    "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:def",
+  ]);
 });

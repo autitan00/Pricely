@@ -53,20 +53,19 @@ export default function GuidesPage() {
               key={guide.slug}
               className="group flex flex-col overflow-hidden rounded-lg border border-line bg-white transition-all hover:border-slate-300"
             >
-              <div className="relative aspect-[16/9] overflow-hidden bg-mist">
+              <div className="relative aspect-[16/10] overflow-hidden bg-mist">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={guide.coverImage}
-                  alt={`Cover illustration for the guide: ${guide.title}`}
+                  alt={`Cover photo for the guide: ${guide.title}`}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-                <span className="absolute bottom-2 right-3 rounded bg-black/45 px-1.5 py-0.5 text-[9px] font-medium text-white/90">
-                  {guide.coverCredit}
-                </span>
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3">
+                <p className="-mt-1 text-[10px] text-slate-400">{guide.coverCredit}</p>
+                <div className="mt-3 flex items-center justify-between gap-3">
                   <span className="grid size-10 place-items-center rounded-md bg-mist text-electric-dark">
                     <Icon className="size-5" />
                   </span>
